@@ -1,5 +1,10 @@
 #Average Delay Function 
 
+library(tidyverse)
+library(lubridate)
+library(testthat)
+library(hms)
+
 #LOAD STATIC SUBWAY DATA 
 
 #use colClasses to ensure all columns are character class 
@@ -8,6 +13,9 @@ sch_trps <- read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gt
 sch_stps <- read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_static_subway/stop_times.txt", colClasses = "character")
 
 stps <- read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_static_subway/stops.txt",colClasses = "character")
+
+
+
 
 #LOAD ACTUAL SUBWAY DATA 
 
@@ -22,6 +30,7 @@ act_trps_list <- list (
   "2026-11-05" = read.csv("/Users/ianzmccollum/Downloads/subwaydatanyc_2026-11-05_csv_de0de2910faf/subwaydatanyc_2026-11-05_trips.csv", colClasses = "character")
 )
 
+
 #sample run
 estimate_otp(sch_trps,sch_stps, act_trps_list, act_stps_list, stps)
 
@@ -31,11 +40,6 @@ estimate_otp(sch_trps,sch_stps, act_trps_list, act_stps_list, stps)
 
 estimate_otp <- function(sch_trps, sch_stps, act_trps_list,
                              act_stps_list, stps) {
-  
-  library(tidyverse)
-  library(lubridate)
-  library(testthat)
-  library(hms)
   
   #create blank data frame 
   
@@ -344,6 +348,15 @@ estimate_otp <- function(sch_trps, sch_stps, act_trps_list,
   
   #calculate final otp
   estimated_otp <- combined_otp |>
+    #change names to align with ridership data set to be compared to later 
+    mutate(route_id = case_when(route_id %in% c("6", "6X") ~ "6",
+                                route_id %in% c("7", "7X") ~ "7",
+                                route_id %in% c("F", "FX") ~ "F",
+                                route_id %in% "FS" ~ "S Fkln",
+                                route_id %in% "H" ~ "S Rock",
+                                route_id %in% "GS" ~ "S 42nd",
+                                route_id %in% c("J", "Z") ~ "JZ",
+                                .default = route_id)) |>
     group_by(route_id)|>
     summarize(term_otp = mean(term_otp))
   
