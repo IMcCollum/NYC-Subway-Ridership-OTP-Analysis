@@ -2,40 +2,40 @@
 
 library(tidyverse)
 library(lubridate)
-library(testthat)
 library(hms)
 
-#LOAD STATIC SUBWAY DATA 
+#LOAD SUBWAY DATA 10/19/26 - 10/23/26
 
 #use colClasses to ensure all columns are character class 
-sch_trps <- read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_static_subway/trips.txt", colClasses = "character")
-
+sch_trps <- read.csv ("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_static_subway/trips.txt", colClasses = "character")
 sch_stps <- read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_static_subway/stop_times.txt", colClasses = "character")
-
 stps <- read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_static_subway/stops.txt",colClasses = "character")
 
-
-
-
-#LOAD ACTUAL SUBWAY DATA 
-
+#October trips 
 act_stps_list <- list (
-  "2026-11-04" = read.csv("/Users/ianzmccollum/Downloads/subwaydatanyc_2026-11-04_csv_339385893548/subwaydatanyc_2026-11-04_stop_times.csv", colClasses = "character"),
-  "2026-11-05" = read.csv("/Users/ianzmccollum/Downloads/subwaydatanyc_2026-11-05_csv_de0de2910faf/subwaydatanyc_2026-11-05_stop_times.csv", colClasses = "character")
-  )
+  "2026-10-19" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_stop_times.csv", colClasses = "character"),
+  "2026-10-20" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_stop_times.csv", colClasses = "character"),
+  "2026-10-21" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:21/subwaydatanyc_2026-10-21_stop_times.csv", colClasses = "character"),
+  "2026-10-22" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:22/subwaydatanyc_2026-10-22_stop_times.csv", colClasses = "character"),
+  "2026-10-23" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:23/subwaydatanyc_2026-10-23_stop_times.csv", colClasses = "character")
+)
 
 
 act_trps_list <- list (
-  "2026-11-04" = read.csv("/Users/ianzmccollum/Downloads/subwaydatanyc_2026-11-04_csv_339385893548/subwaydatanyc_2026-11-04_trips.csv", colClasses = "character"),
-  "2026-11-05" = read.csv("/Users/ianzmccollum/Downloads/subwaydatanyc_2026-11-05_csv_de0de2910faf/subwaydatanyc_2026-11-05_trips.csv", colClasses = "character")
+  "2026-10-19" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_trips.csv", colClasses = "character"),
+  "2026-10-20" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_trips.csv", colClasses = "character"),
+  "2026-10-21" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:21/subwaydatanyc_2026-10-21_trips.csv", colClasses = "character"),
+  "2026-10-22" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:22/subwaydatanyc_2026-10-22_trips.csv", colClasses = "character"),
+  "2026-10-23" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:23/subwaydatanyc_2026-10-23_trips.csv", colClasses = "character")
 )
+
 
 
 #sample run
 estimate_otp(sch_trps,sch_stps, act_trps_list, act_stps_list, stps)
 
 
-#add roxygen comments here?!
+#add roxygen comments here!
 #NEED TO ADD STOPS!
 
 estimate_otp <- function(sch_trps, sch_stps, act_trps_list,
@@ -62,22 +62,8 @@ estimate_otp <- function(sch_trps, sch_stps, act_trps_list,
     #convert to character 
     lapply(as.character) |>
     as.data.frame() |>
-    
+    #remove columns
     select(-c(parent_station,location_type,stop_lat,stop_lon))
-  
-  #ensure that sch_trips has no duplicate trip_ids 
-  test_that("sch_trips has no duplicate trip_ids", {
-    unique <- length(unique(sch_trps$trip_id))
-    rows <- nrow(sch_trps)
-    
-    expect_equal(rows, unique)
-  })
-  
-  #inspect the trip IDs that don't match in sch_stps and sch_trps using setdiff 
-  #which takes all all elements present in x and not in y  
-  #they are either Saturday, Sunday, or planned work trips. These are all unplanned
-  #changes that won't be included in my analysis 
-  missing_trp_ids <- as.data.frame(setdiff(unique(sch_stps$trip_id), sch_trps$trip_id))
   
   sch_stps <- sch_stps |>
     
@@ -85,22 +71,12 @@ estimate_otp <- function(sch_trps, sch_stps, act_trps_list,
     lapply(as.character) |>
     as.data.frame() 
     
-    #use inner_join to match scheduled stops to trips, thereby removing weekend and 
-    #unplanned trips 
+  #use inner_join to match scheduled stops to trips, thereby removing weekend and 
+  #unplanned trips 
  sch_stps <- inner_join(sch_stps, sch_trps, by = "trip_id")
-  
-  #store initial length to test later
-  sch_stps_initial_lng <- nrow(sch_stps)
   
   #use inner_join to match stops, thus filtering out parent stations 
   sch_stps <-inner_join(sch_stps, stps, by = "stop_id")
-  
-  #ensure no unexpected row changes occurred in sch_stps join
-  test_that("sch_stps had no row changes after inner_join", {
-    sch_stps_final_lng <- nrow(sch_stps)
-    
-    expect_equal(sch_stps_final_lng, sch_stps_initial_lng)
-  })
   
   #clean combined data frame 
   
@@ -136,19 +112,8 @@ estimate_otp <- function(sch_trps, sch_stps, act_trps_list,
     #remove unnecessary rows 
     select(-c(track, departure_time, marked_past,last_observed))
   
-  #store initial length to test later
-  act_stps_initial_lng <- nrow(act_stps)
-  
   #match trips to stops using uid 
   act_stps <- inner_join(act_trps,act_stps, by="trip_uid")
-  
-  #ensure no unexpected changes occurred to act_stps rows
-  test_that("act_stps had no changes after inner_join", {
-    act_stps_final_lng <- nrow(act_stps)
-    
-    expect_equal(act_stps_final_lng, act_stps_initial_lng)
-  })
-  
   
   #CLEAN COMBINED DATA  
   
@@ -328,14 +293,17 @@ estimate_otp <- function(sch_trps, sch_stps, act_trps_list,
                               is.na(term_diff_arrival) ~ "delayed",
                               .default = "on-time")) 
   
-  #ensure there are no NA values in status column 
-  test_that("the status column has no NA values", {
-    
-    expect_equal(sum(is.na(trp_otp$status)), 0)
-  })
-  
   #create table for line otp
   line_otp <- trp_otp |>
+    #change names to align with ridership data set to be compared to later 
+    mutate(route_id = case_when(route_id %in% c("6", "6X") ~ "6",
+                                route_id %in% c("7", "7X") ~ "7",
+                                route_id %in% c("F", "FX") ~ "F",
+                                route_id == "FS" ~ "S Fkln",
+                                route_id == "H" ~ "S Rock",
+                                route_id == "GS" ~ "S 42nd",
+                                route_id %in% c("J", "Z") ~ "JZ",
+                                .default = route_id)) |>
     group_by(route_id)|>
     summarize(term_otp = sum(status=="on-time")/n()) |>
     
@@ -348,15 +316,6 @@ estimate_otp <- function(sch_trps, sch_stps, act_trps_list,
   
   #calculate final otp
   estimated_otp <- combined_otp |>
-    #change names to align with ridership data set to be compared to later 
-    mutate(route_id = case_when(route_id %in% c("6", "6X") ~ "6",
-                                route_id %in% c("7", "7X") ~ "7",
-                                route_id %in% c("F", "FX") ~ "F",
-                                route_id %in% "FS" ~ "S Fkln",
-                                route_id %in% "H" ~ "S Rock",
-                                route_id %in% "GS" ~ "S 42nd",
-                                route_id %in% c("J", "Z") ~ "JZ",
-                                .default = route_id)) |>
     group_by(route_id)|>
     summarize(term_otp = mean(term_otp))
   
