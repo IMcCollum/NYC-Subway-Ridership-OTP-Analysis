@@ -8,7 +8,7 @@ library(ggpubr)
 library(testthat)
 
 #LOAD FUNCTIONS 
-source("functions.R")
+source("Functions.R")
 
 #LOAD SUBWAY DATA 10/19/26 - 10/20/26
 
