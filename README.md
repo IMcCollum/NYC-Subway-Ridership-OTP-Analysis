@@ -23,12 +23,10 @@ Finally, load ridership data from the [Data NY website](https://data.ny.gov/Tran
 
 ### Step #2: Load Functions 
 
-Run the 
+Without calling the functions, run both the "On-Time Performance (OTP).R" and "Ridership_OTP.R" files to store the match_trps, estimate_otp, and ridership_otp_relationship functions for later use. 
 
 ### Step #3: Run Ridership_OTP_Relationship Function 
 
+Finally, select the line grouping of your ridership and on-time performance comparison. Options include: "express_local", "new_old_signals", "a_b_division", "share_isolated_track", "new_old_train". Input one of these options into your function alongside "ridrp", "sch_trps", "sch_stps", "stps, act_trps_list", "act_stps_list".
 
-
-
-
-
+You are all set to run! The function should return two side-by-side plots based on the comparison you have chosen. 
