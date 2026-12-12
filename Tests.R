@@ -1,9 +1,14 @@
-#load libraries 
-
+#LOAD LIBRARIES 
 library(tidyverse)
 library(lubridate)
 library(hms)
+library(patchwork)
+library(scales)
+library(ggpubr)
 library(testthat)
+
+#LOAD FUNCTIONS 
+source("functions.R")
 
 #LOAD SUBWAY DATA 10/19/26 - 10/20/26
 
@@ -83,7 +88,7 @@ test_that("matched and unmatched trips for each line add up to total for
 })
 
 
-#ESTIMATE ON-TIME PERFORMANCE FUNCTION TESTS (utalizes match_trps so tests
+#ESTIMATE ON-TIME PERFORMANCE FUNCTION TESTS (utilizes match_trps so tests
 #above also apply)
 
 #USE DATA ABOVE FOR TESTS 
@@ -151,18 +156,23 @@ test_that("function runs for every single comparison input", {
   #list all five comparison options 
   comparison <- c("express_local", "new_old_signals", "a_b_division",
                      "share_isolated_track", "new_old_train")
+  
+  #create estimated_otp 
+   matched_list <- match_trps(sch_trps, sch_stps, stps, act_trps_list,
+             act_stps_list)
+   
+   estimated_otp <- estimate_otp(matched_list)
+  
   #initialize plot
   plot <- list() 
   
   for(i in comparison) {
   
   #iterate through comparison and add to plot   
-  plot[[i]] <- ridership_otp_relationship(i, ridrp, sch_trps, sch_stps, 
-               stps, act_trps_list,act_stps_list )
+  plot[[i]] <- ridership_otp_relationship(i, estimated_otp, ridrp)
   }
   
   #ensure all five plots are created 
   expect_length(plot, 5)
   
 })
-
