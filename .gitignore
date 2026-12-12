@@ -1,1 +1,6 @@
-
+# Surpress R Data  
+.Rhistory
+.Rapp.history
+.RData
+.RDataTmp
+.Ruserdata
