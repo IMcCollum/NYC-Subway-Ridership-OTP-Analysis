@@ -708,3 +708,6 @@ if(comparison == "share_isolated_track") {
 }
 
 
+ridership_otp_relationship(share_isolated_track, ridrp, sch_trps, sch_stps, 
+                                       stps, act_trps_list,act_stps_list) 
+
