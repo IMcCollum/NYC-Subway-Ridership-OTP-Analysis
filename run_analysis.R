@@ -1,5 +1,4 @@
-<<<<<<< Updated upstream
-#load libraries 
+#LOAD LIBRARIES 
 
 library(tidyverse)
 library(lubridate)
@@ -37,13 +36,3 @@ act_trps_list <- list (
 #LOAD RIDERSHIP DATA 
 
 ridrp <- read.csv('/Users/ianzmccollum/Desktop/STAT1560 Final Project/ridership_data/MTA_Subway_Customer_Journey-Focused_Metrics__Beginning_2015_20261209.csv', colClasses = "character")
-=======
-#LOAD LIBRARIES 
->>>>>>> Stashed changes
-
-library(tidyverse)
-library(lubridate)
-library(hms)
-library(patchwork)
-library(scales)
-library(ggpubr)
