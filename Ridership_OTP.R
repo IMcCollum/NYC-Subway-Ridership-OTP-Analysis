@@ -1,5 +1,3 @@
-#Ridership_OTP function 
-
 library(tidyverse)
 library(lubridate)
 library(testthat)
@@ -7,7 +5,6 @@ library(hms)
 library(patchwork)
 library(scales)
 library(ggpubr)
-
 
 #LOAD SUBWAY DATA 10/19/26 - 10/23/26
 
