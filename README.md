@@ -18,7 +18,7 @@ In 2017, the New York City subway was experiencing widespread delays due to deca
 
 ### Step #1: Load Data and Properly Label 
 
-Begin by loading scheduled subway trips from the [Mobility Database website](https://mobilitydatabase.org/feeds/gtfs/mdb-516). Download the file that has a service date labeled "May 26, 2026 - Oct 31, 2026." Next, use read.csv() with the colClasses = "character" argument to load in the trips.txt, stop_times.txt, and stops.txt files. Label them `sch_trps`, `sch_stps`, and `stps` respectively. 
+Begin by loading scheduled subway trips from the [Mobility Database website](https://mobilitydatabase.org/feeds/gtfs/mdb-516). Download the file that has a service date labeled "May 26, 2026 - Oct 31, 2026." Use the file downloaded on "Thu Aug 27 2026." Next, use read.csv() with the colClasses = "character" argument to load in the trips.txt, stop_times.txt, and stops.txt files. Label them `sch_trps`, `sch_stps`, and `stps` respectively. 
 
 Next, load in the actual subway trip data frames from the [Subway Data NYC website](https://subwaydata.nyc/browse-the-data). Select two or more days that occurred during the service date of your scheduled trips. From these dates, use read.csv(), with the colClasses = "character" argument, to import the stop_times.csv from each of the days you selected to create a list called act_stps_list. Label each data frame in your list by its date in YYYY-MM-DD format. Repeat this process by creating a second list titled `act_trps_list` that takes in all of the trips.csv files from each of the days you selected and form them into a second list. 
 
