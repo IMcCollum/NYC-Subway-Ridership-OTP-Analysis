@@ -24,18 +24,22 @@ Next, load in the actual subway trip data frames from the [Subway Data NYC websi
 
 Finally, load ridership data from the [Data NY website](https://data.ny.gov/Transportation/MTA-Subway-Customer-Journey-Focused-Metrics-Beginn/r7qk-6tcy/about_data) by selecting "export" and downloading a file in csv format. Then, use read.csv(), with the colClasses = "character" argument, to load the file a label it ridrp. 
 
-### Step #2: Load Functions 
+### Step #2: Load Functions and Libraries 
 
-Without calling the functions, run both the On-Time Performance (OTP).R and Ridership_OTP.R files to store the match_trps, estimate_otp, and ridership_otp_relationship functions for later use. 
+Load [`Functions.R`](./Functions.R) which includes the matched_trps, estimate_otp, and ridership_otp_relationship functions. Next, load the tidyverse, lubridate, hms, patchwork, scales, and ggpubr libraries. Have these ready for later use. 
 
-### Step #3: Run Ridership_OTP_Relationship Function 
+### Step #3: Calculate On-Time Performance 
 
-Finally, select the line grouping of your ridership and on-time performance comparison. Options include: "express_local", "new_old_signals", "a_b_division", "share_isolated_track", "new_old_train". Input one of these options into your function alongside ridrp, sch_trps, sch_stps, stps, act_trps_list, act_stps_list. Ensure your comparison (e.g. "express_local") is in quotes and the loaded data frames and lists are not. 
+Call the matched_trps function and input sch_trps, sch_stps, stps, act_trps_list, act_stps_list. This should return a list containing three data frames. The first, all_sbwy_trps is a complete list of joined scheduled and actual subway trips. The second, unmatched_by_line, is a summary of the total trips for each line that were matched and unmatched. Finally, unmatched_by_day returns the same as unmatched_by_line but desegregates by day. 
 
-You are all set to run! The function should return two side-by-side plots based on the comparison you have chosen. 
+Next, call the estimate_otp function and input the output list from the match_trps function. This should return a data frame listing terminal on-time performance by subway line. 
+
+### Step #4: Create Comparison Plots 
+
+Finally, select a comparison (line grouping) to examine the relationship between ridership and on-time performance. Options include: "express_local", "new_old_signals", "a_b_division", "share_isolated_track", "new_old_train". Input one of these options into your function alongside the output from estimated_otp, and ridrp. Ensure your comparison (e.g. "express_local") is in quotes and the loaded data frames are not. 
+
+You are all set to run! The function should return two side-by-side plots based on the comparison you have chosen. Create different plots by swapping out the comparison input.  
+
+## Code Checks 
 
 
-
-is found in the On-Time Performance (OTP).R file in which two functions are listed. The first, match_trps, takes in scheduled and actual subway trips and matches them together. It also provides information about how many trips didn't match both by line and day. The second, estimate_otp, takes the output list from match_trps and calculates the average on-time performance of each subway line across the days specified in match_trps. 
-
-The second section can be found in Ridership_OTP.R. This file includes the ridership_otp_relationship function which groups subway lines into distinct categories (e.g. express vs. local or a-division vs. b-division) and plots the relationship between on-time performance and daily ridership. This function incorporates both the match_trps and estimate_otp functions, both calculating on-time performance and displaying the specified comparison in a single run. Because of this, ridership_otp_relationship requires all of the inputs from match_trps in addition to a specified comparison ("express_local", "new_old_signals", "a_b_division", "share_isolated_track", "new_old_train"). 
