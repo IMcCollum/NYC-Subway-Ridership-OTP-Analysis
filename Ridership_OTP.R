@@ -1,5 +1,4 @@
-#load libraries 
-
+#LOAD LIBRARIES 
 library(tidyverse)
 library(lubridate)
 library(testthat)
@@ -7,6 +6,9 @@ library(hms)
 library(patchwork)
 library(scales)
 library(ggpubr)
+
+#LOAD FUNCTIONS 
+source("On-Time Performance (OTP).R")
 
 #LOAD SUBWAY DATA 10/19/26 - 10/23/26
 
