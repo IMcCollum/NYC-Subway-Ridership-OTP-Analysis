@@ -1,9 +1,5 @@
-<<<<<<< Updated upstream
 #LOAD LIBRARIES 
 
-=======
-#LOAD LIBRARIES  
->>>>>>> Stashed changes
 library(tidyverse)
 library(lubridate)
 library(hms)
@@ -13,11 +9,7 @@ library(ggpubr)
 library(testthat)
 
 #LOAD FUNCTIONS 
-source("On-Time Performance (OTP).R")
-<<<<<<< Updated upstream
-=======
-source("Ridership_OTP.R")
->>>>>>> Stashed changes
+source("Functions.R")
 
 #LOAD SUBWAY DATA 10/19/26 - 10/20/26
 
@@ -185,4 +177,3 @@ test_that("function runs for every single comparison input", {
   expect_length(plot, 5)
   
 })
-
