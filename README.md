@@ -15,9 +15,15 @@ The second section can be found in "Ridership_OTP.R." This file includes the rid
 
 ### Step #1: Load Data and Properly Label 
 
-Begin by loading scheduled subway trips from the [MTA Website](https://www.mta.info/developers). The download link is on the top left corner labeled "Regular GTFS." Next, load  
+Begin by loading scheduled subway trips from the [Mobility Database website](https://mobilitydatabase.org/feeds/gtfs/mdb-516). Download the file that has a service date labeled "May 26, 2026 - Oct 31, 2026." Next use read.csv() with the colClasses = "character" argument to load in the trips.txt, stop_times.txt, and stops.txt. Label them as "sch_trps", "sch_stps", and "stps" respectively. 
+
+Next, load in the actual subway trip data frames from the [Subway Data NYC website](https://subwaydata.nyc/browse-the-data). Select two or more days that occurred during the service date of your scheduled trips. From these dates, use read.csv(), with the colClasses = "character" argument, to import the "stop_times.csv" from each of the days you selected create a list called "act_stps_list". Label each data frame in your list as its date in YYYY-MM-DD format. Next, repeat this process by creating a second list titled "act_trps_list" that takes in all of the "trips.csv" files from each of the days you selected and forms them into a list. 
+
+Finally, load ridership data from the [Data NY website](https://data.ny.gov/Transportation/MTA-Subway-Customer-Journey-Focused-Metrics-Beginn/r7qk-6tcy/about_data) by selecting "export" and downloading a file in csv format. Then, use read.csv(), with the colClasses = "character" argument, to load the file a label it "ridrp". 
 
 ### Step #2: Load Functions 
+
+Run the 
 
 ### Step #3: Run Ridership_OTP_Relationship Function 
 
