@@ -36,7 +36,8 @@ act_trps_list <- list (
 ridrp <- read.csv('/Users/ianzmccollum/Desktop/STAT1560 Final Project/ridership_data/MTA_Subway_Customer_Journey-Focused_Metrics__Beginning_2015_20261209.csv', colClasses = "character")
 
 #LOAD FUNCTIONS 
-source("Functions.R")
+source("Calc_visualize_functions.R")
+source("Data_clean_function.R)
 
 #MATCH TRIPS 
 
