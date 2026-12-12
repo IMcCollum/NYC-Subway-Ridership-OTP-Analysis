@@ -1,4 +1,5 @@
 # STAT 1560: NYC Subway Analysis
+#### Ian McCollum | December, 2026
 
 ## Description 
 This project analyzes the relationship between ridership and on-time performance in the New York City Subway. It allows users to select various subway line attributes to compare variations across groupings.
