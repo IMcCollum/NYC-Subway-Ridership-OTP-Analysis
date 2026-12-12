@@ -1,5 +1,3 @@
-#Average Delay Function 
-
 library(tidyverse)
 library(lubridate)
 library(hms)
@@ -28,7 +26,6 @@ act_trps_list <- list (
   "2026-10-22" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:22/subwaydatanyc_2026-10-22_trips.csv", colClasses = "character"),
   "2026-10-23" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:23/subwaydatanyc_2026-10-23_trips.csv", colClasses = "character")
 )
-
 
 
 #MATCH TRIPS FUNCTION  
