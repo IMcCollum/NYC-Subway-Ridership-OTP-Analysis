@@ -27,6 +27,8 @@ act_trps_list <- list (
   "2026-10-19" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_trips.csv", colClasses = "character"),
   "2026-10-20" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_trips.csv", colClasses = "character"))
 
+ridrp <- read.csv('/Users/ianzmccollum/Desktop/STAT1560 Final Project/ridership_data/MTA_Subway_Customer_Journey-Focused_Metrics__Beginning_2015_20261209.csv', colClasses = "character")
+
 #MATCH TRIP FUNCTION TESTS
 
 #TEST #1: ensure every date has exact number of scheduled trips 
@@ -88,10 +90,7 @@ test_that("matched and unmatched trips for each line add up to total for
 })
 
 
-#ESTIMATE ON-TIME PERFORMANCE FUNCTION TESTS (utilizes match_trps so tests
-#above also apply)
-
-#USE DATA ABOVE FOR TESTS 
+#ESTIMATE ON-TIME PERFORMANCE FUNCTION TESTS 
 
 #TEST #1: ensure intended number of unique subway lines are recorded 
 
@@ -142,12 +141,7 @@ test_that("daily otp averages work as intended", {
 })
 
 
-#RIDERSHIP AND OTP RELATIONSHIP FUNCTION TESTS (utilizes match_trp and estimate
-#otp so tests above also apply)
-
-#LOAD DATA AND USE DATA ABOVE 
-
-ridrp <- read.csv('/Users/ianzmccollum/Desktop/STAT1560 Final Project/ridership_data/MTA_Subway_Customer_Journey-Focused_Metrics__Beginning_2015_20261209.csv', colClasses = "character")
+#RIDERSHIP AND OTP RELATIONSHIP FUNCTION TESTS 
 
 #TEST #1: ensure that this function returns a plot for each comparison input
 
