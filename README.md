@@ -15,7 +15,7 @@ The second section can be found in "Ridership_OTP.R." This file includes the rid
 
 ### Step #1: Load Data and Properly Label 
 
-Begin by loading scheduled subway trips from the [MTA Website] (https://www.mta.info/developers). The download link is on the top left corner labeled "Regular GTFS." Next, load  
+Begin by loading scheduled subway trips from the [ MTA Website ] ( https://www.mta.info/developers ). The download link is on the top left corner labeled "Regular GTFS." Next, load  
 
 ### Step #2: Load Functions 
 
