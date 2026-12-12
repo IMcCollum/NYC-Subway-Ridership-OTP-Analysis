@@ -8,9 +8,11 @@ This project analyzes the relationship between ridership and on-time performance
 In 2017, the New York City subway was experiencing widespread delays due to decades of deferred maintenance and poor fiscal management. However, instead of focusing on the root causes of low on-time-performance, elected officials and the press often pointed to high ridership or "crowding" as the culprit. Others refuted these claims by arguing that underlying infrastructure failures were the reason. My analysis aims to lay this debate to rest by providing insight into the relationship between ridership and on-time performance, desegregated by various subway line groupings. 
 
 ## Structure of Files 
-The [`project_functions.R`](./Functions.R) The first is found in the On-Time Performance (OTP).R file in which two functions are listed. The first, match_trps, takes in scheduled and actual subway trips and matches them together. It also provides information about how many trips didn't match both by line and day. The second, estimate_otp, takes the output list from match_trps and calculates the average on-time performance of each subway line across the days specified in match_trps. 
+[`Functions.R`](./Functions.R) contains all three functions used in the analysis. This includes the match_trps function which joins scheduled and actual trips, the estimate_otp function which calculates on-time performance for every line, and the ridership_otp_relationship function which returns on-time performance and ridership comparison plots. 
 
-The second section can be found in Ridership_OTP.R. This file includes the ridership_otp_relationship function which groups subway lines into distinct categories (e.g. express vs. local or a-division vs. b-division) and plots the relationship between on-time performance and daily ridership. This function incorporates both the match_trps and estimate_otp functions, both calculating on-time performance and displaying the specified comparison in a single run. Because of this, ridership_otp_relationship requires all of the inputs from match_trps in addition to a specified comparison ("express_local", "new_old_signals", "a_b_division", "share_isolated_track", "new_old_train"). 
+[`Tests.R`](./Tests.R) includes tests for all three functions. 
+
+[`Run_analysis.R`](./Run_analysis.R) holds the final execution of all three function. First, match_trps and estimate_otp functions are called to calculate on-time-performance. Then, ridership_otp_relationship merges service with ridership data and creates plots. All five plots are housed in [`results`](./results). 
 
 ## Code Demo 
 
@@ -31,3 +33,9 @@ Without calling the functions, run both the On-Time Performance (OTP).R and Ride
 Finally, select the line grouping of your ridership and on-time performance comparison. Options include: "express_local", "new_old_signals", "a_b_division", "share_isolated_track", "new_old_train". Input one of these options into your function alongside ridrp, sch_trps, sch_stps, stps, act_trps_list, act_stps_list. Ensure your comparison (e.g. "express_local") is in quotes and the loaded data frames and lists are not. 
 
 You are all set to run! The function should return two side-by-side plots based on the comparison you have chosen. 
+
+
+
+is found in the On-Time Performance (OTP).R file in which two functions are listed. The first, match_trps, takes in scheduled and actual subway trips and matches them together. It also provides information about how many trips didn't match both by line and day. The second, estimate_otp, takes the output list from match_trps and calculates the average on-time performance of each subway line across the days specified in match_trps. 
+
+The second section can be found in Ridership_OTP.R. This file includes the ridership_otp_relationship function which groups subway lines into distinct categories (e.g. express vs. local or a-division vs. b-division) and plots the relationship between on-time performance and daily ridership. This function incorporates both the match_trps and estimate_otp functions, both calculating on-time performance and displaying the specified comparison in a single run. Because of this, ridership_otp_relationship requires all of the inputs from match_trps in addition to a specified comparison ("express_local", "new_old_signals", "a_b_division", "share_isolated_track", "new_old_train"). 
