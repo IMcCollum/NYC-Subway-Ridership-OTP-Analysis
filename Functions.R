@@ -19,6 +19,7 @@
 match_trps <- function(sch_trps, sch_stps, stps, act_trps_list,
                        act_stps_list) {
 
+  
 #STOPS
 
 #ensure real data is a list of two or more
@@ -131,16 +132,17 @@ if(!all(required_col_stps %in% colnames(stps))) {
   stop("stops data frame is missing required columns")
 }
 
+         
   #CREATE LISTS FOR LATER
   
   #create list to return all matched and unmatched trips later
-  
   daily_unmatched_list <- NULL
   daily_joined_list <- NULL
   
   #create dates to be used to iterate through the list later 
   date <- names(act_stps_list)
-  
+
+         
   #CLEAN STATIC SUBWAY DATA 
   
   sch_trps <- sch_trps |>
@@ -167,8 +169,8 @@ if(!all(required_col_stps %in% colnames(stps))) {
     lapply(as.character) |>
     as.data.frame() 
     
-  #use inner_join to match scheduled stops to trips, thereby removing weekend 
-  #and unplanned trips 
+ #use inner_join to match scheduled stops to trips, thereby removing weekend 
+ #and unplanned trips 
  sch_stps <- inner_join(sch_stps, sch_trps, by = "trip_id")
   
   #use inner_join to match stops, thus filtering out parent stations 
@@ -191,7 +193,8 @@ if(!all(required_col_stps %in% colnames(stps))) {
    
   act_trps <- act_trps_list[[i]] 
   act_stps <- act_stps_list[[i]]
-  
+
+    
   #CLEAN ACTUAL SUBWAY DATA 
   
   act_trps <- act_trps |>
@@ -210,7 +213,8 @@ if(!all(required_col_stps %in% colnames(stps))) {
   
   #match trips to stops using uid 
   act_stps <- inner_join(act_trps,act_stps, by="trip_uid")
-  
+
+    
   #CLEAN COMBINED DATA  
   
   act_stps <- act_stps |>
@@ -229,6 +233,7 @@ if(!all(required_col_stps %in% colnames(stps))) {
   
   
   #CREATE THRESHOLD FOR TIME DIFF AHEAD OF MERGE 
+    
   #act_stps's trip_id can be shifted by a few minutes changing the trip_id and 
   #causing it not to match during left_join.To ensure these trips don't get 
   #erased allow for trip_id matching for trips within specified time for 
@@ -240,25 +245,19 @@ if(!all(required_col_stps %in% colnames(stps))) {
   #use inner_join to match each act trip to all scheduled trips for particular 
   #route and direction, then filter down to threshold difference 
   matched_trps <- act_trps |>
-    
     #use inner-join to pair each actual trip to every scheduled trip
     inner_join(sch_trps, by = c("route_id", "direction_id"), 
                relationship = "many-to-many") |>
-    
     #extract the departure time from the trip_ids
     mutate(act_origin_time = as.numeric(str_extract(trip_id.x, "\\d{6}(?=_)")),
            sch_origin_time = as.numeric(str_extract(trip_id.y, "\\d{6}(?=_)")),
-           
            #use abs to calculate difference (allow for before and after)
            diff_origin_time = abs(act_origin_time - sch_origin_time),
-           
            #set maximum difference to 3min (measured in hundredths of a min) 
            #for low frequency and 1min for high frequency 
            max_diff = if_else(route_id %in% high_frequency, 100, 300)) |>
-    
     #limit trips included in final otp calculation to those below threshold above
     filter(diff_origin_time <= max_diff) |>
-    
     #identify the closest sch trip match for each act trip, drop all other trips
     group_by(route_id, trip_id.x) |>
     slice_min(diff_origin_time, n = 1, with_ties = FALSE) |>
@@ -272,13 +271,11 @@ if(!all(required_col_stps %in% colnames(stps))) {
     group_by(route_id, trip_id.y) |>
     slice_min(diff_origin_time, n = 1, with_ties = FALSE) |>
     ungroup() |>
-    
     #these dropped trains are likely put-in trains (trains added to schedule),
     #as it doesn't closely align to scheduled runs 
-    
+  
     #reassemble data frame 
     select(route_id, act_trip_id = trip_id.x, sch_trip_id = trip_id.y) |>
-    
     #rename to allow for easier merging later 
     rename(trip_id = act_trip_id)
   
@@ -301,60 +298,55 @@ if(!all(required_col_stps %in% colnames(stps))) {
     mutate(uneven_arr = !is.na(act_arrival) & 
              !(second(act_arrival) %in% c(30, 0))) |>
     group_by(route_id, sch_trip_id, trip_uid) |>
-    
     #calculate number of uneven arrival times for a given trip
     mutate(trip_uneven_count = sum(uneven_arr)) |>
     group_by(route_id, sch_trip_id, stop_id) |>
-    
+   
     #create tie-breaking scheme, first by uneven_count, then uneven arrival time,
     #then pick earlier time if still tied 
     arrange(desc(trip_uneven_count), desc(uneven_arr), act_arrival, 
-            
             #ensure the group_by created above is honored
             .by_group = TRUE) |>
-    
     #take the best trip
     slice(1) |>
     ungroup() |>
-    
     #remove added columns
     select(-uneven_arr, -trip_uneven_count)
-  
+
+    
   #MERGE ACTUAL & SCHEDULED DATA 
   
   #note: extra trips added because of delay, outside of above threshold
-  # are not included in this calculation. These are considered in-fill trips.  
+  #are not included in this calculation. These are considered in-fill trips.  
   
   sbwy_stps <- left_join(sch_stps, act_stps, by=c("route_id",
                                                   "trip_id" = "sch_trip_id",
                                                   "stop_id"), 
                          relationship = "one-to-one")
-  
+
+    
   #CLEAN MATCHED TRIPS 
   
-   #reorder columns
+  #reorder columns
   sbwy_stps <- sbwy_stps |>
     select(trip_id,route_id,shape_id,
            direction_id,trip_headsign,
            stop_sequence,stop_id,stop_name,sch_arrival,
            act_arrival) |>
-    
     #calculate scheduled start time 
     group_by(route_id, trip_id) |>
-    
     #gets rid of station stops after 24:00:00
     filter(!is.na(sch_arrival)) |>
     mutate(sch_start_time = as_hms(min(sch_arrival, na.rm = TRUE))) |>
     ungroup() |>
-  
     #filter data to 6am to 8pm to minimize planned service changes during off 
     #peak hours 
     filter(sch_start_time >= as_hms("06:00:00"),
          sch_start_time <= as_hms("20:00:00")) |>
-    
     #add column that includes service date from inputted act_stps list
     mutate(date = date[i])
-  
+
+    
   #CALCULATE PERCENTAGE OF MATCHED TRIPS 
   
     unmatched_daily <- sbwy_stps |>
@@ -374,19 +366,17 @@ if(!all(required_col_stps %in% colnames(stps))) {
     ungroup() 
     
     #store all of the values in growing list
-    
     daily_unmatched_list <- rbind(unmatched_daily, daily_unmatched_list)
     daily_joined_list <- rbind(sbwy_stps, daily_joined_list)
-   
   }
-  
+
+         
   #RETURN LIST 
   
   #create a full list 
   total_unmatched_byline <- daily_unmatched_list |>
     group_by(route_id) |>
     summarize(
-      
       #create summary across all days, distill earlier calculations to one table
       total_scheduled_trips = sum(total_scheduled_trips),
       matched_trips = sum(matched_trips),
@@ -405,7 +395,6 @@ return(list(
   unmatched_by_line = total_unmatched_byline, 
   unmatched_by_day = daily_unmatched_list
 ))
-
 }
 
 
@@ -418,8 +407,8 @@ return(list(
 #' @return a data frame with all subway lines and average on-time performance
 #' across multiple days 
 
-
 estimate_otp <- function(matched_list) {
+
   
 #STOPS
   
@@ -446,16 +435,13 @@ all_sbwy_trps <- matched_list$all_sbwy_trps
 trp_otp <- all_sbwy_trps |>    
     #convert stop sequence character to numeric 
     mutate(stop_sequence = as.numeric(stop_sequence)) |>
-    
     #arrange by date, route_id, trip_id, and stop_sequence to ensure pull 
     #terminal station later
     arrange(date, route_id, trip_id, stop_sequence) |>
     select(-sch_start_time,-stop_id) |>
-    
     #calculate difference in time 
     mutate(diff_arrival = as.numeric(act_arrival - sch_arrival, 
                                      units = "secs")) |>
-    
     #isolate the each trip's terminal station arrival time difference 
     group_by(date,route_id,trip_headsign,trip_id) |>
     summarize(term_diff_arrival = last(diff_arrival),.groups = "drop") 
@@ -492,7 +478,6 @@ trp_otp <- all_sbwy_trps |>
   estimated_otp <- line_otp |>
     group_by(route_id)|>
     summarize(term_otp = mean(term_otp), .groups = "drop")
-  
   estimated_otp <- data.frame(estimated_otp)
   
   return(estimated_otp)
@@ -515,6 +500,7 @@ trp_otp <- all_sbwy_trps |>
 
 ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
 
+  
   #STOPS FOR ESTIMATED OTP 
   
   #ensure all columns exist 
@@ -524,7 +510,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
                                            colnames(estimated_otp))) {
     stop("estimated_otp must be a data frame with all required columns")
   }
-  
+
   
   #STOPS FOR COMPARISON
   
@@ -577,6 +563,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
   
   #join otp and ridership 
   otp_ridrp <- full_join(estimated_otp,ridrp, by=c("route_id" = "line"))
+
   
   #GROUPING #1: EXPRESS Vs. LOCAL (excluding shuttles)
   
@@ -624,6 +611,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
            title = 
              "Local")+
       theme(plot.title = element_text(face = "bold", size = 10.5, hjust = 0.5))
+
     
     #CREATE PLOT FOR EXPRESS 
     
@@ -684,6 +672,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
       mutate(signal = ifelse(
         route_id %in% c("7", "L", "E", "F", "M", "R"), 
         "new", "old"))
+
     
     #CREATE PLOT FOR NEW SIGNAL
     
@@ -722,6 +711,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
     
     
     #CREATE PLOT FOR OLD SIGNAL 
+    
     p2 <- old_new_sig |>
       filter(signal == "old") |>
       ggplot(aes(x = num_passengers, y = term_otp))+
@@ -766,6 +756,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
       )
     return(result_signal)
   }
+
   
   #GROUPING #3: A Division Vs. B Division
   
@@ -775,6 +766,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
       mutate(division = ifelse(
         route_id %in% c("1", "2", "3", "4", "5", "6", "7", "S 42nd"), 
         "A", "B"))
+
     
     #CREATE PLOT FOR A DIVISION
     
@@ -813,6 +805,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
     
     
     #CREATE PLOT FOR B DIVISION
+    
     p2 <- a_b_div |>
       filter(division == "B") |>
       ggplot(aes(x = num_passengers, y = term_otp))+
@@ -862,6 +855,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
   
   
   #GROUPING #4: New Vs. Old Trains
+  
   #NOTE: New train is defined as New Technology Train 
   
   if(comparison == "new_old_train") {
@@ -870,6 +864,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
       mutate(train = ifelse(
         route_id %in% c("1", "3", "6", "S 42nd", "S Fkln",
                         "D", "N", "Q", "W"), "old", "new"))
+
     
     #CREATE PLOT FOR NEW TRAINS
     
@@ -908,8 +903,9 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
     
     
     #CREATE PLOT FOR OLD TRAINS
+    
     p2 <- new_old_trn |>
-      filter(train == "old") |>
+    filter(train == "old") |>
       ggplot(aes(x = num_passengers, y = term_otp))+
       geom_point(color = "lightseagreen", size = 1.8)+
       #label line on each point
@@ -954,6 +950,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
     return(result_new_old_train)
     
   }
+
   
   #GROUPING 5: Share Vs. Isolated Track (Routes that interline) 
   
@@ -963,6 +960,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
       mutate(track = ifelse(
         route_id %in% c("1", "6", "7", "S 42nd", "S Fkln",
                         "L"), "isolated", "share"))
+
     
     #CREATE PLOT FOR ISOLATED TRAINS
     
@@ -1001,6 +999,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
     
     
     #CREATE PLOT FOR INTERLINED TRAINS
+    
     p2 <- share_iso_trk |>
       filter(track == "share") |>
       ggplot(aes(x = num_passengers, y = term_otp))+
