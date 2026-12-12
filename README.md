@@ -8,7 +8,7 @@ This project analyzes the relationship between ridership and on-time performance
 In 2017, the New York City subway was experiencing widespread delays due to decades of deferred maintenance and poor fiscal management. However, instead of focusing on the root causes of low on-time performance, elected officials and the press often pointed to high ridership or "crowding" as the culprit. Others refuted these claims by arguing that underlying infrastructure failures were the reason. My analysis aims to lay this debate to rest by providing insight into the relationship between ridership and on-time performance, disaggregated by various subway line groupings. 
 
 ## File Structure 
-[`Functions.R`](./Functions.R) contains all three functions used in the analysis. This includes the `match_trps` function which joins scheduled and actual trips, the `estimate_otp` function which calculates on-time performance for every line, and the ridership_otp_relationship function which returns on-time performance and ridership comparison plots. 
+[`Data_clean_function.R`](./Data_clean_function.R) contains the first of three functions used in the analysis. The `match_trps` function joins scheduled and actual trips together and summarizes matched outcomes for later analysis. [`Calc_visualize_functions.R`](./Calc_visualize_functions.R) includes the second two functions. The `estimate_otp` function takes in matched trips and calculates on-time performance for every line and the `ridership_otp_relationship` function takes and on-time performance estimates and combined it with ridership data, returning on-time performance and ridership comparison plots. 
 
 [`Tests.R`](./Tests.R) includes tests for all three functions. 
 
@@ -26,11 +26,11 @@ Finally, load ridership data from the [Data NY website](https://data.ny.gov/Tran
 
 ### Step #2: Load Functions and Libraries 
 
-Load [`Functions.R`](./Functions.R), which includes the `match_trps`, `estimate_otp`, and `ridership_otp_relationship` functions. Next, load the `tidyverse`, `lubridate`, `hms`, `patchwork`, `scales`, and `ggpubr` libraries. Have these ready for later use. 
+Load [`Data_clean_function.R`](./Data_clean_function.R), which contains the `match_trps` function and [`Calc_visualize_functions.R`](./Calc_visualize_functions.R) which includes the `estimate_otp` and `ridership_otp_relationship` functions. Next, load the `tidyverse`, `lubridate`, `hms`, `patchwork`, `scales`, and `ggpubr` libraries. Have these ready for later use. 
 
 ### Step #3: Calculate On-Time Performance 
 
-Call the matched_trps function and input `sch_trps`, `sch_stps`, `stps`, `act_trps_list`, `act_stps_list`. This should return a list containing three data frames. The first, `all_sbwy_trps`, is a complete list of joined scheduled and actual subway trips. The second, `unmatched_by_line`, is a summary of the total trips for each line that were matched and unmatched. Finally, `unmatched_by_day` returns the same as `unmatched_by_line` but disaggregates by day. 
+Call the `matched_trps` function and input `sch_trps`, `sch_stps`, `stps`, `act_trps_list`, `act_stps_list`. This should return a list containing three data frames. The first, `all_sbwy_trps`, is a complete list of joined scheduled and actual subway trips. The second, `unmatched_by_line`, is a summary of the total trips for each line that were matched and unmatched. Finally, `unmatched_by_day` returns the same as `unmatched_by_line` but disaggregates by day. 
 
 Next, call the `estimate_otp` function and input the output list from the `match_trps` function. This should return a data frame listing terminal on-time performance by subway line. 
 
