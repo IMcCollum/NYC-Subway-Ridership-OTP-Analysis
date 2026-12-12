@@ -26,11 +26,11 @@ Finally, load ridership data from the [Data NY website](https://data.ny.gov/Tran
 
 ### Step #2: Load Functions and Libraries 
 
-Load [`Data_clean_function.R`](./Data_clean_function.R), which contains the `match_trps` function and [`Calc_visualize_functions.R`](./Calc_visualize_functions.R) which includes the `estimate_otp` and `ridership_otp_relationship` functions. Next, load the `tidyverse`, `lubridate`, `hms`, `patchwork`, `scales`, and `ggpubr` libraries. Have these ready for later use. 
+Load the `tidyverse`, `lubridate`, `hms`, `patchwork`, `scales`, and `ggpubr` libraries. Next use `source()` to load [`Data_clean_function.R`](./Data_clean_function.R) which contains the `match_trps` function and [`Calc_visualize_functions.R`](./Calc_visualize_functions.R) which includes the `estimate_otp` and `ridership_otp_relationship` functions. Have these ready for later use. 
 
 ### Step #3: Calculate On-Time Performance 
 
-Call the `matched_trps` function and input `sch_trps`, `sch_stps`, `stps`, `act_trps_list`, `act_stps_list`. This should return a list containing three data frames. The first, `all_sbwy_trps`, is a complete list of joined scheduled and actual subway trips. The second, `unmatched_by_line`, is a summary of the total trips for each line that were matched and unmatched. Finally, `unmatched_by_day` returns the same as `unmatched_by_line` but disaggregates by day. 
+Call the `match_trps` function and input `sch_trps`, `sch_stps`, `stps`, `act_trps_list`, `act_stps_list`. This should return a list containing three data frames. The first, `all_sbwy_trps`, is a complete list of joined scheduled and actual subway trips. The second, `unmatched_by_line`, is a summary of the total trips for each line that were matched and unmatched. Finally, `unmatched_by_day` returns the same as `unmatched_by_line` but disaggregates by day. 
 
 Next, call the `estimate_otp` function and input the output list from the `match_trps` function. This should return a data frame listing terminal on-time performance by subway line. 
 
@@ -44,11 +44,11 @@ You are all set to run! The function should return two side-by-side plots based 
 
 ### How to Run 
 
-[`Tests.R`](./Tests.R) includes code checks for all functions. To run, simply get rid of existing loaded data and repeat the data importing process outlined above for the `matched_trps` function. However, this time, only include two days in the `act_stps_list` and the `act_trps_list`. Ensure that each data frame is listed exactly as specified above and the data frames within `act_stps_list` and the `act_trps_list` are labeled in YYYY-MM-DD format. 
+[`Tests.R`](./Tests.R) includes code checks for all functions. To run, simply get rid of existing loaded data and repeat the data importing process outlined above for the `match_trps` function. However, this time, only include two days in the `act_stps_list` and the `act_trps_list`. Ensure that each data frame is listed exactly as specified above and the data frames within `act_stps_list` and the `act_trps_list` are labeled in YYYY-MM-DD format. 
 
 ### What They Test 
 
-For `matched_trps`, the first test checks that the length of the `all_sbwy_trps` data frame output is the same for all days. The second ensures that matched and unmatched trips per line add to the total in the `unmatched_by_line` data frame. Finally, the third test does the same as test #2 but for the `unmatched_by_day` data frame output. 
+For `match_trps`, the first test checks that the length of the `all_sbwy_trps` data frame output is the same for all days. The second ensures that matched and unmatched trips per line add to the total in the `unmatched_by_line` data frame. Finally, the third test does the same as test #2 but for the `unmatched_by_day` data frame output. 
 
 For `estimate_otp`, the first test ensures that the subway line thinning included in the function results in the desired number of distinct train lines. The second test ensures that averaging of on-time performance calculations over multiple days is correct. 
 
