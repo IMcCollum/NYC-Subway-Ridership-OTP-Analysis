@@ -1,6 +1,29 @@
-# Surpress R Data  
+#Prevent macOS issues 
+.DS_store 
+
+# History files
 .Rhistory
 .Rapp.history
+
+# Session Data files
 .RData
 .RDataTmp
+
+# User-specific files
 .Ruserdata
+
+# Example code in package build process
+*-Ex.R
+
+# Output files from R CMD build
+/*.tar.gz
+
+# Output files from R CMD check
+/*.Rcheck/
+
+# RStudio files
+.Rproj.user/
+
+# knitr and R markdown default cache directories
+*_cache/
+/cache/
