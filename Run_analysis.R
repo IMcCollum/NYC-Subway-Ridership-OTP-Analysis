@@ -37,7 +37,7 @@ ridrp <- read.csv('/Users/ianzmccollum/Desktop/STAT1560 Final Project/ridership_
 
 #LOAD FUNCTIONS 
 source("Calc_visualize_functions.R")
-source("Data_clean_function.R)
+source("Data_clean_function.R")
 
 #MATCH TRIPS 
 
