@@ -30,7 +30,7 @@ Load the `tidyverse`, `lubridate`, `hms`, `patchwork`, `scales`, and `ggpubr` li
 
 ### Step #3: Calculate On-Time Performance 
 
-Call the `match_trps` function and input `sch_trps`, `sch_stps`, `stps`, `act_trps_list`, `act_stps_list`. This should return a list containing three data frames. The first, `all_sbwy_trps`, is a complete list of joined scheduled and actual subway trips. The second, `unmatched_by_line`, is a summary of the total trips for each line that were matched and unmatched. Finally, `unmatched_by_day` returns the same as `unmatched_by_line` but disaggregates by day. 
+Call the `match_trps` function and input `sch_trps`, `sch_stps`, `stps`, `act_trps_list`, `act_stps_list` in this exact order. This should return a list containing three data frames. The first, `all_sbwy_trps`, is a complete list of joined scheduled and actual subway trips. The second, `unmatched_by_line`, is a summary of the total trips for each line that were matched and unmatched. Finally, `unmatched_by_day` returns the same as `unmatched_by_line` but disaggregates by day. 
 
 Next, call the `estimate_otp` function and input the output list from the `match_trps` function. This should return a data frame listing terminal on-time performance by subway line. 
 
