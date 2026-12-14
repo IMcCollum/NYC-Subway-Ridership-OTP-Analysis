@@ -1,23 +1,15 @@
 #Prevent macOS issues 
 .DS_Store 
 
-# History files
+# R session files
 .Rhistory
-.Rapp.history
-
-# Session Data files
 .RData
-.RDataTmp
-
-# User-specific files
-.Ruserdata
-
-# Output files from R CMD check
-/*.Rcheck/
-
-# RStudio files
 .Rproj.user/
 
 # knitr and R markdown default cache directories
 *_cache/
 /cache/
+
+#Prevent committing data 
+data/*
+!data/.gitkeep
