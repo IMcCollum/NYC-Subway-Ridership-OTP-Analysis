@@ -61,9 +61,10 @@ test_that("match_trps rejects live subway data that isn't a list of two
 })
 
 
-#TEST #2: Ensure match_trps rejects unlabeled live subway data 
+#TEST #2: Ensure match_trps rejects unlabeled, duplicated, mismatched, or 
+#improperly formatted live subway data 
 
-test_that("act_stps_list and act_trps_list only takes labled lists", {
+test_that("match_trps rejects unlabeled live subway data", {
   
   #create unlabeled lists
   act_stps_list_unlabeled <- list (read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_stop_times.csv", colClasses = "character"), 
@@ -73,14 +74,26 @@ test_that("act_stps_list and act_trps_list only takes labled lists", {
   act_trps_list_unlabeled <- list (read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_trips.csv", colClasses = "character"),
                          read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_trips.csv", colClasses = "character"))
   
-  #ensure rejection
+  #create duplicated dates 
+  
+  act_stps_list <- list (
+    "2026-10-19" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_stop_times.csv", colClasses = "character"),
+    "2026-10-20" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_stop_times.csv", colClasses = "character"))
+  
+  
+  act_trps_list <- list (
+    "2026-10-19" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_trips.csv", colClasses = "character"),
+    "2026-10-20" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_trips.csv", colClasses = "character"))
+  
+  act_stps_list_dup <- 
+ 
+  
+   #ensure rejection
   expect_error(match_trps(sch_trps, sch_stps, stps, act_stps_list_unlabeled,
                           act_trps_list_unlabeled))
   
+  
 })
-
-#TEST #3: Ensure live subway data rejection
-
 
 
 #TEST #: ensure every date has exact number of scheduled trips 
