@@ -14,7 +14,7 @@ In 2017, the New York City subway was experiencing widespread delays due to deca
 
 [`Run_analysis.R`](./Run_analysis.R) holds the final execution of all three functions. First, `match_trps` and `estimate_otp` functions are called to calculate on-time performance. Then, `ridership_otp_relationship` merges service with ridership data and creates plots. All five plots are housed in [`results`](./results). 
 
-## Code Demo (2026-10-19 - 2026-10-23 Subway Data) 
+## Code Demo (2026-10-19 to 2026-10-23 Subway Data) 
 
 ### Step #1: Load Data and Properly Label 
 
