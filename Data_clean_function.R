@@ -22,25 +22,25 @@ match_trps <- function(sch_trps, sch_stps, stps, act_trps_list,
   
 #STOPS
 
-#ensure real data is a list of two or more
+#ensure live subway data is a list of two or more
 #data frame is a list so need second test to ensure not single data frame
   if (!is.list(act_stps_list) || is.data.frame(act_stps_list) ||
       !is.list(act_trps_list) || is.data.frame(act_trps_list) ||
       #length must also be also be two or more
       length(act_trps_list) < 2 || length(act_stps_list) < 2) {
     stop("act_stps_list and act_trps_list must be a list of data frames each 
-          having at least two distinct days")
+  having at least two distinct days")
   }
 
 #confirm labels exist 
 labels_act_stps <- names(act_stps_list)
 labels_act_trps <- names(act_trps_list)
 
-if(is.null(labels_act_stps) || is.null(labels_act_trps)) {
-  stop("act_stps_list and act_trps_list data frames must be labeled in
-       exact YYYY-MM-DD format in quotes. Each date within each list
-       must be distinct and match the dates in the exact order of the other
-       list")
+ if (is.null(labels_act_stps) || is.null(labels_act_trps)) {
+  stop("act_stps_list and act_trps_list data frames must be labeled in 
+  exact YYYY-MM-DD format in quotes. Each date within each list
+  must be distinct and match the dates in the exact order of the other
+  list")
 }
 
 #confirm no duplicate titles 

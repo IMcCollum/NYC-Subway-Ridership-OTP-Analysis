@@ -30,50 +30,96 @@ act_trps_list <- list (
 
 ridrp <- read.csv('/Users/ianzmccollum/Desktop/STAT1560 Final Project/ridership_data/MTA_Subway_Customer_Journey-Focused_Metrics__Beginning_2015_20261209.csv', colClasses = "character")
 
+#Calculate matched trips for 2026-10-19 and 2026-10-20 
+
+matched_trps_19_20 <- match_trps(sch_trps, sch_stps, stps, act_trps_list,
+                                 act_stps_list)
+
 #MATCH TRIP FUNCTION TESTS
 
-#TEST #1: ensure every date has exact number of scheduled trips 
+#TEST #1: Ensure match_trps rejects live subway data that isn't a list of two or 
+#more days 
+
+test_that("match_trps rejects live subway data that isn't a list of two 
+          or more days", {
+  
+  #create single day lists
+  act_trps_list_19 <- list (
+    "2026-10-19" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_trips.csv", colClasses = "character"))
+  act_stps_list_19 <- list (
+    "2026-10-19" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_stop_times.csv", colClasses = "character"))
+  
+  #create single day data frames
+  act_trps_data_frame_19 <- read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_trips.csv", colClasses = "character")
+  act_stps_data_frame_19 <- read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_stop_times.csv", colClasses = "character")
+  
+  #ensure rejection 
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_19, 
+                          ct_stps_list_19))
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_data_frame_19,
+                          act_trps_data_frame_19))
+})
+
+
+#TEST #2: Ensure match_trps rejects unlabeled live subway data 
+
+test_that("act_stps_list and act_trps_list only takes labled lists", {
+  
+  #create unlabeled lists
+  act_stps_list_unlabeled <- list (read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_stop_times.csv", colClasses = "character"), 
+                         read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_stop_times.csv", colClasses = "character"))
+  
+  
+  act_trps_list_unlabeled <- list (read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_trips.csv", colClasses = "character"),
+                         read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_trips.csv", colClasses = "character"))
+  
+  #ensure rejection
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_stps_list_unlabeled,
+                          act_trps_list_unlabeled))
+  
+})
+
+#TEST #3: Ensure live subway data rejection
+
+
+
+#TEST #: ensure every date has exact number of scheduled trips 
 
 test_that("every date has exact same number of scheduled stops", {
-  matched_trps <- match_trps(sch_trps, sch_stps, stps, act_trps_list,
-                           act_stps_list)
-  oct_19_stps <- matched_trps$all_sbwy_trps |>
+
+  oct_19_stps <- matched_trps_19_20$all_sbwy_trps |>
     filter(date == "2026-10-19")
-  oct_20_stps <- matched_trps$all_sbwy_trps |>
+  oct_20_stps <- matched_trps_19_20$all_sbwy_trps |>
     filter(date == "2026-10-20")
   
   #ensure scheduled trips for both days are the same 
   expect_equal(nrow(oct_19_stps), nrow(oct_20_stps))
 })
 
-#TEST #2: Ensure that matched and unmatched trips for each line add up to total
+#TEST #: Ensure that matched and unmatched trips for each line add up to total
 #for unmatched_by_line
 
 test_that("matched and unmatched trips for each line add up to total for 
           unmatched_by_line", {
-  matched_trps <- match_trps(sch_trps, sch_stps, stps, act_trps_list,
-                             act_stps_list)
-  matched_unmatched <- matched_trps$unmatched_by_line$unmatched_trips + 
-    matched_trps$unmatched_by_line$matched_trips
-  total <- matched_trps$unmatched_by_line$total_scheduled_trips
+  matched_unmatched <- matched_trps_19_20$unmatched_by_line$unmatched_trips + 
+    matched_trps_19_20$unmatched_by_line$matched_trips
+  total <- matched_trps_19_20$unmatched_by_line$total_scheduled_trips
   
   #ensure unmatched and unmatched add to total 
   expect_equal(total, matched_unmatched)
 })
 
 
-#TEST #3: Ensure that matched and unmatched trips for each line add up to total
+#TEST #: Ensure that matched and unmatched trips for each line add up to total
 #for every day in unmatched_by_day
 
 test_that("matched and unmatched trips for each line add up to total for 
           every day in unmatched_by_day", {
             
             #calculate matched and unmatched trips for each day
-            matched_trps <- match_trps(sch_trps, sch_stps, stps, act_trps_list,
-                                       act_stps_list)
-            unmatched_by_day_oct_19 <- matched_trps$unmatched_by_day |>
+            unmatched_by_day_oct_19 <- matched_trps_19_20$unmatched_by_day |>
               filter(date == "2026-10-19")
-            unmatched_by_day_oct_20 <- matched_trps$unmatched_by_day |>
+            unmatched_by_day_oct_20 <- matched_trps_19_20$unmatched_by_day |>
               filter(date == "2026-10-20")
             
             #add unmatched and matched together for each day 
@@ -97,13 +143,11 @@ test_that("matched and unmatched trips for each line add up to total for
 
 test_that("intended number of unique subway lines are recorded", {
   
-  #run match_trps function and calculate number of unique subway lines
-  matched_list <- match_trps(sch_trps, sch_stps, stps, act_trps_list,
-                              act_stps_list)
-  all_sbwy_lines <- length(unique(matched_list$all_sbwy_trps$route_id))
+  #run match_trps function (above) and calculate number of unique subway lines
+  all_sbwy_lines <- length(unique(matched_trps_19_20$all_sbwy_trps$route_id))
   
   #run estimate_otp function and calculate number of unique subway lines
-  otp_by_line <- estimate_otp(matched_list)
+  otp_by_line <- estimate_otp(matched_trps_19_20)
   filtered_sbwy_lines <- length(unique(otp_by_line$route_id))
   
   #ensure number of unique subway lines before filtering is five less then after
@@ -116,18 +160,15 @@ test_that("intended number of unique subway lines are recorded", {
 
 test_that("daily otp averages work as intended", {
   
-  #run match_trps function           
-  matched_trps <- match_trps(sch_trps, sch_stps, stps, act_trps_list,
-                                       act_stps_list)
   #run estimate_otp function using output from match_trps function       
-  multi_day_otp <- estimate_otp(matched_trps) 
+  multi_day_otp <- estimate_otp(matched_trps_19_20) 
   
   #divide up matched stops by date (need to be list to pass through estimate
   #otp stops)
-  oct_19_stps <- list(all_sbwy_trps = matched_trps$all_sbwy_trps |> 
+  oct_19_stps <- list(all_sbwy_trps = matched_trps_19_20$all_sbwy_trps |> 
     filter(date == "2026-10-19"))
   
-  oct_20_stps <- list(all_sbwy_trps = matched_trps$all_sbwy_trps |>
+  oct_20_stps <- list(all_sbwy_trps = matched_trps_19_20$all_sbwy_trps |>
     filter(date == "2026-10-20"))
   
   #rerun estimate_otp function which individual dates 
@@ -153,10 +194,7 @@ test_that("function runs for every single comparison input", {
                      "share_isolated_track", "new_old_train")
   
   #create estimated_otp 
-   matched_list <- match_trps(sch_trps, sch_stps, stps, act_trps_list,
-             act_stps_list)
-   
-   estimated_otp <- estimate_otp(matched_list)
+  estimated_otp <- estimate_otp(matched_trps_19_20)
   
   #initialize plot
   plot <- list() 
