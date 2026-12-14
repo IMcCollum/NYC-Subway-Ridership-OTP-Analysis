@@ -14,13 +14,13 @@ In 2017, the New York City subway was experiencing widespread delays due to deca
 
 [`Run_analysis.R`](./Run_analysis.R) holds the final execution of all three functions. First, `match_trps` and `estimate_otp` functions are called to calculate on-time performance. Then, `ridership_otp_relationship` merges service with ridership data and creates plots. All five plots are housed in [`results`](./results). 
 
-## Code Demo 
+## Code Demo (2026-10-19 - 2026-10-23 Subway Data) 
 
 ### Step #1: Load Data and Properly Label 
 
 Begin by loading scheduled subway trips from the [Mobility Database website](https://mobilitydatabase.org/feeds/gtfs/mdb-516). Download the file that has a service date labeled "May 26, 2026 - Oct 31, 2026." Use the file downloaded on "Thu Aug 27 2026." Next, use `read.csv()` with the `colClasses = "character"` argument to load in the trips.txt, stop_times.txt, and stops.txt files. Label them `sch_trps`, `sch_stps`, and `stps` respectively. 
 
-Next, load in the actual subway trip data frames from the [Subway Data NYC website](https://subwaydata.nyc/browse-the-data). Select two or more days that occurred during the service date of your scheduled trips. From these dates, use `read.csv()`, with the `colClasses = "character"` argument, to import the stop_times.csv from each of the days you selected to create a list called `act_stps_list`. Label each data frame in your list by its date in YYYY-MM-DD format. Repeat this process by creating a second list titled `act_trps_list` that takes in all of the trips.csv files from each of the days you selected and form them into a second list. 
+Next, load in the actual subway trip data frames from the [Subway Data NYC website](https://subwaydata.nyc/browse-the-data). Select all days including and between 2026-10-19 and 2026-10-23. From these dates, use `read.csv()`, with the `colClasses = "character"` argument, to import the stop_times.csv from each of the days you are importing to create a list called `act_stps_list`. Label each data frame in your list by its date in YYYY-MM-DD format. Repeat this process by creating a second list titled `act_trps_list` that takes in all of the trips.csv files from each of the days and form them into a second list. 
 
 Finally, load ridership data from the [Data NY website](https://data.ny.gov/Transportation/MTA-Subway-Customer-Journey-Focused-Metrics-Beginn/r7qk-6tcy/about_data) by selecting "export" and downloading a file in CSV format. Then, use `read.csv()`, with the `colClasses = "character"` argument, to load the file and label it `ridrp`. 
 
@@ -44,7 +44,7 @@ You are all set to run! The function should return two side-by-side plots based 
 
 ### How to Run 
 
-[`Tests.R`](./Tests.R) includes code checks for all functions. To run, simply get rid of existing loaded data and repeat the data importing process outlined above for the `match_trps` function. However, this time, only include two days in the `act_stps_list` and the `act_trps_list`. Ensure that each data frame is listed exactly as specified above and the data frames within `act_stps_list` and the `act_trps_list` are labeled in YYYY-MM-DD format. 
+[`Tests.R`](./Tests.R) includes code checks for all functions. First, load the `tidyverse`, `lubridate`, `hms`, `patchwork`, `scales`, `ggpubr`, and `testthat` libraries. To run, simply get rid of existing loaded data and repeat the data importing process outlined above for the `match_trps` function. However, this time, only include 2026-10-19 and 2026-10-20 in the `act_stps_list` and the `act_trps_list`. Ensure that each data frame is listed exactly as specified above and the data frames within `act_stps_list` and the `act_trps_list` are labeled in YYYY-MM-DD format. 
 
 ### What They Test 
 
