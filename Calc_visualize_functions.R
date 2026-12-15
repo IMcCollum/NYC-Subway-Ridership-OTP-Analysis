@@ -17,8 +17,10 @@ estimate_otp <- function(matched_list) {
                         "stop_name","sch_arrival","act_arrival",
                         "sch_start_time", "date")
 
-  if (!is.list(matched_list) ||
-      #check that all_sbwy_trps in list
+  #ensure matched_list is a list of data frames (since a single data frame is a
+  #list need extra check to ensure it's not a singular data frame)
+  if (!is.list(matched_list) || is.data.frame(matched_list) ||
+      #check that all_sbwy_trps is included in the list
       !("all_sbwy_trps" %in% names(matched_list)) ||
       #ensure it's a data frame 
       !is.data.frame(matched_list$all_sbwy_trps) ||
@@ -92,7 +94,8 @@ trp_otp <- all_sbwy_trps |>
 #' performance and compares the relationship across groupings of subway lines 
 #' @param comparison method of subway lines grouping: "express_local", 
 #' "new_old_signals", "a_b_division", "share_isolated_track", "new_old_train."
-#' @param estimated_otp data frame with on-time performance by line
+#' @param estimated_otp data frame with on-time performance by line 
+#' (output of estimate_otp function)
 #' @param ridrp data frame with monthly subway ridership by line 
 #' (MTA_Subway_Customer_Journey_Focused_Metrics_Beginning_2015[...])
 #' @return a plot displaying relationship for specified grouping 

@@ -40,9 +40,40 @@ ridrp <- read.csv("data/MTA_Subway_Customer_Journey-Focused_Metrics__Beginning_2
 matched_trps_19_20 <- match_trps(sch_trps, sch_stps, stps, act_trps_list,
                                  act_stps_list)
 
+#calculate estimated otp 
+
+estimated_otp <- estimate_otp(matched_trps_19_20)
+
 #MATCH TRIP FUNCTION TESTS
 
-#TEST #1: Ensure match_trps rejects live subway data that isn't a list of two or 
+#TEST #1: Ensure match_trps rejects live subway data that isn't a list
+
+test_that("match_trps rejects live subway data that isn't a list", {
+  
+  #create non-list act_trps_list 
+  act_trps_list_nl <- c(1,9,10,9)
+  
+  #create non-list act_stps_list 
+  act_stps_list_nl <- c(1,4,7,9)
+  
+  #create act_trps_list as data frame
+  act_trps_list_df <- data.frame(col = c(1,2,3,4,5), 
+                                    col2 = c(6,7,8,9,10))
+  
+  #create act_stps_list as data frame 
+  act_stps_list_df <- data.frame(col = c(11,12,13,14,15), 
+                                    col2 = c(16,17,18,19,20))
+  
+  #ensure live subway data is a list
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list,
+                            act_stps_list))
+  
+  #ensure that live subway data is a list (not a data frame)
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_df,
+                           act_stps_list_df))
+})
+
+#TEST #2: Ensure match_trps rejects live subway data that isn't a list of two or 
 #more days 
 
 test_that("match_trps rejects live subway data that isn't a list of two 
@@ -70,7 +101,7 @@ test_that("match_trps rejects live subway data that isn't a list of two
 })
 
 
-#TEST #2: Ensure match_trps rejects unlabeled live subway data 
+#TEST #3: Ensure match_trps rejects unlabeled live subway data 
 
 test_that("match_trps rejects unlabeled live subway data", {
   
@@ -90,7 +121,7 @@ test_that("match_trps rejects unlabeled live subway data", {
   
 })
 
-#TEST #3: Ensure match_trps rejects incorrectly labeled lists (mismatch between
+#TEST #4: Ensure match_trps rejects incorrectly labeled lists (mismatch between
 #date and imported file)
 
 test_that("match_trps rejects incorrectly labeled lists", {
@@ -133,7 +164,7 @@ test_that("match_trps rejects incorrectly labeled lists", {
 })
 
 
-#TEST #4: Ensure that match_trps rejects improper formatting of date labels
+#TEST #5: Ensure that match_trps rejects improper formatting of date labels
 
 
 test_that("match_trps rejects improper formatting of live subway data date 
@@ -156,7 +187,7 @@ test_that("match_trps rejects improper formatting of live subway data date
 })
 
 
-#TEST #5: Ensure match_trps rejects duplicated live subway dates
+#TEST #6: Ensure match_trps rejects duplicated live subway dates
 
 test_that("match_trps rejects duplicate live subway data labels", {
   
@@ -166,8 +197,6 @@ test_that("match_trps rejects duplicate live subway data labels", {
                             colClasses = "character"),
     "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_stop_times.csv", 
                             colClasses = "character"))
-  
-  
   act_trps_list_dup <- list (
     "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_trips.csv", 
                             colClasses = "character"),
@@ -197,7 +226,7 @@ test_that("match_trps rejects duplicate live subway data labels", {
   
 })
 
-#TEST #6: Ensure match_trps rejects mismatched live subway dates 
+#TEST #7: Ensure match_trps rejects mismatched live subway dates 
 
 test_that("match_trps rejects mismatched live subway dates", {
   
@@ -214,8 +243,6 @@ test_that("match_trps rejects mismatched live subway dates", {
     "2026-10-20" = read.csv("data/subwaydatanyc_2026-10-20_trips.csv", 
                             colClasses = "character"))
   
-  
-  
   #mismatched order (same days, wrong order)
   expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_mism, 
                           act_stps_list_mism))
@@ -223,7 +250,7 @@ test_that("match_trps rejects mismatched live subway dates", {
 })
 
 
-#TEST #7 Ensure match_trps rejects live subway data that aren't data frames 
+#TEST #8 Ensure match_trps rejects live subway data that aren't data frames 
 
 test_that("match_trps rejects non-dataframe inputs to act_stps_list", {
   
@@ -247,7 +274,7 @@ test_that("match_trps rejects non-dataframe inputs to act_trps_list", {
   
 })
 
-#TEST #8: Ensure that match_trps rejects live subway data frames with improper 
+#TEST #9: Ensure that match_trps rejects live subway data frames with improper 
 #columns 
 
 test_that("match_trps rejects live subway data if act_stps_list data frames 
@@ -276,7 +303,7 @@ test_that("match_trps rejects live subway data if act_trps_list data frames
             
 })
 
-#TEST #9: ensure that match_trps rejects static subway data if isn't a dataframe
+#TEST #10: ensure that match_trps rejects static subway data if isn't a dataframe
 
 test_that("match_trps rejects non-dataframe sch_stps", {
   
@@ -310,7 +337,7 @@ test_that("match_trps rejects non-dataframe stps", {
 })
 
 
-#TEST #10: Ensure that match_trps rejects static subway data if missing columns
+#TEST #11: Ensure that match_trps rejects static subway data if missing columns
 
 test_that("match_trps rejects static subway data if sch_stps is missing 
           column(s)", {
@@ -351,9 +378,7 @@ test_that("match_trps rejects static subway data if stps is missing column(s)",{
             
           })
 
-
-
-#TEST #11: ensure every date has exact number of scheduled trips 
+#TEST #12: ensure every date has exact number of scheduled trips 
 
 test_that("every date has exact same number of scheduled stops", {
 
@@ -366,7 +391,7 @@ test_that("every date has exact same number of scheduled stops", {
   expect_equal(nrow(oct_19_stps), nrow(oct_20_stps))
 })
 
-#TEST #12: Ensure that matched and unmatched trips for each line add up to total
+#TEST #13: Ensure that matched and unmatched trips for each line add up to total
 #for unmatched_by_line
 
 test_that("matched and unmatched trips for each line add up to total for 
@@ -380,7 +405,7 @@ test_that("matched and unmatched trips for each line add up to total for
 })
 
 
-#TEST #13: Ensure that matched and unmatched trips for each line add up to total
+#TEST #14: Ensure that matched and unmatched trips for each line add up to total
 #for every day in unmatched_by_day
 
 test_that("matched and unmatched trips for each line add up to total for 
@@ -409,7 +434,68 @@ test_that("matched and unmatched trips for each line add up to total for
 
 #ESTIMATE ON-TIME PERFORMANCE FUNCTION TESTS 
 
-#TEST #1: ensure intended number of unique subway lines are recorded 
+#TEST #1: Ensure estimate_otp rejects non-list matched_list 
+
+test_that("estimate_otp rejects non-list matched_list", {
+  
+  #create non-list matched_list
+  matched_list_nl <- c(1,9,10,9)
+  
+  #create matched_list as data frame
+  matched_list_df <- data.frame(col = c(1,2,3,4,5), 
+                                 col2 = c(6,7,8,9,10))
+  
+  #ensure that matched_list is a list
+  expect_error(estimate_otp(matched_list_nl))
+  
+  #ensure that matched_list is a list (not a data frame)
+  expect_error(estimate_otp(matched_list_df))
+  
+})
+
+#TEST #2: Ensure estimate_otp rejects all_sbwy_trps if not one of the names in 
+#the list
+
+test_that("estimated_otp rejects all_sbwy_trps if not one of the names in list", 
+  {
+    
+    #rename all_sbwy_trips data frame 
+    names(matched_trps_19_20)[1] <- "renamed"
+    
+    #ensure estimated_otp will reject matched_list 
+    expect_error(estimat_otp(matched_trps_19_20))
+
+})
+
+#TEST #3: Ensure all_sbwy_trps is a data frame 
+
+test_that("estimated_otp rejects all_sbwy_trps if not data frame", {
+            
+    #create non-dataframe for act_stps_list
+    matched_trps_19_20[["all_sbwy_trps"]] <- c(21,19,42,34) 
+            
+    #ensure function stops if all_sbwy_trps is non-dataframe
+    expect_error(estimate_otp(matched_trps_19_20))
+
+})
+
+
+#TEST #4: Ensure estimate_otp rejects matched_trps if all_sbwy_trps is missing 
+#columns
+
+test_that("estimate_otp rejects matched_trps input if all_sbwy_trps is missing 
+          columns", {
+  
+    #create wrong column in all_sbwy_trps
+    matched_trps_19_20$all_sbwy_trps <- matched_trps_19_20$all_sbwy_trps |>
+      select(-route_id)
+    
+    #ensure function stops for all_sbwy_trps missing column
+    expect_error(estimate_otp(matched_trps_19_20))
+            
+})
+
+#TEST #5: ensure intended number of unique subway lines are recorded 
 
 test_that("intended number of unique subway lines are recorded", {
   
@@ -426,7 +512,7 @@ test_that("intended number of unique subway lines are recorded", {
 })
 
 
-#TEST #2: ensure daily otp averages work properly 
+#TEST #6: ensure daily otp averages work properly 
 
 test_that("daily otp averages work as intended", {
   
@@ -455,7 +541,104 @@ test_that("daily otp averages work as intended", {
 
 #RIDERSHIP AND OTP RELATIONSHIP FUNCTION TESTS 
 
-#TEST #1: ensure that this function returns a plot for each comparison input
+#TEST #1: Ensure ridership_otp_relationship rejects estimated otp if 
+#non-dataframe
+
+test_that("ridership_otp_relationship rejects estimated_otp if not data 
+          frame", {
+  
+  #create non-dataframe for estimated_otp
+  estimated_otp <- c(21,19,42,34) 
+
+  #ensure function stops if estimated_otp is not a dataframe
+  expect_error(ridership_otp_relationship("new_old_signals", estimated_otp, 
+                                          ridrp))
+  
+})
+
+
+#TEST #2: Ensure ridership_otp_relationship rejects estimated_otp if missing 
+#columns
+
+test_that("ridership_otp_relationship rejects estimated_otp if missing 
+#columns", {
+            
+  #create wrong column in estimated_otp
+  estimated_otp <- estimated_otp |>
+    select(-route_id)
+            
+  #ensure function stops for missing estimated_otp columns
+  expect_error(ridership_otp_relationship("new_old_signals", estimated_otp, 
+                                          ridrp))
+            
+})
+
+
+#TEST #3: Ensure ridership_otp_relationship rejects comparison if missing
+
+test_that("ridership_otp_relationship rejects comparison if missing", {
+  
+  #ensure function stops for missing comparison input
+  expect_error(ridership_otp_relationship(, estimated_otp, 
+                                          ridrp))
+  
+})
+
+#TEST #4: Ensure ridership_otp_relationship rejects comparison if more than one
+
+test_that("ridership_otp_relationship rejects comparison if more than one", {
+  
+  expect_error(ridership_otp_relationship(c("new_old_signals",
+                                            "new_old_signals"), 
+                                          estimated_otp, ridrp))
+  
+})
+
+#TEST #5: Ensure ridership_otp_relationship rejects comparison if not one 
+#of options
+
+test_that("ridership_otp_relationship rejects comparison if not one of options", 
+          {
+            
+            
+            ridership_otp_relationship("", estimated_otp, ridrp)
+            
+  expect_error(ridership_otp_relationship("subway_comp", estimated_otp, ridrp))
+  
+})
+
+
+#TEST #6: Ensure ridership_otp_relationship rejects ridrp if not data frame
+
+
+test_that("ridership_otp_relationship rejects ridrp if not data 
+          frame", {
+            
+  #create non-dataframe for ridrp
+  ridrp <- c(21,19,42,34) 
+            
+  #ensure function stops if ridrp is not a dataframe
+  expect_error(ridership_otp_relationship("share_isolated_track", estimated_otp, 
+                                                    ridrp))
+})
+
+
+#TEST #7: Ensure ridership_otp_relationship rejects ridrp if missing columns
+
+test_that("ridership_otp_relationship rejects ridrp if missing columns", {
+  
+  #create wrong columns in ridrp
+  ridrp <- ridrp |>
+    select(-division)
+  
+  #ensure function stops for missing ridrp columns
+  expect_error(ridership_otp_relationship("share_isolated_track", estimated_otp, 
+                                          ridrp))
+  
+})
+
+
+#TEST #8: ensure that this function returns a plot for each comparison input
 
 test_that("function runs for every single comparison input", {
   
