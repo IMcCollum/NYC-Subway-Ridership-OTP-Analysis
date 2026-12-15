@@ -43,64 +43,6 @@ labels_act_trps <- names(act_trps_list)
   list")
  }
 
-
-#confirm labels match the date of the file 
-
-#check for act_stps_list
-for (i in names(act_stps_list)) {
-  
-  act_stps_list[[i]] <- act_stps_list[[i]] |>
-
-    #extract unix timestamp from trip_uid (takes all digits before "_")
-    mutate(trip_uid_numeric = as.numeric(str_extract(trip_uid, "^\\d+(?=_)"))) |>
-    
-    #convert to date
-    mutate(trip_uid_date = as.Date(as.POSIXct(trip_uid_numeric, 
-                                             origin = "1970-01-01", 
-                                             tz = "America/New_York"))) 
-  
-  #then extract the most common date (data frames can include trips past 12:00am)
-  ranked_date <- act_stps_list[[i]]$trip_uid_date |>
-    table() |>
-    #find index position of most common date (if multiple)
-    which.max() |>
-    #extract the most common date 
-    names() |>
-    #convert to character string for comparison 
-    as.character()
-    
-    if (ranked_date != i) {
-      stop("labels for act_stps_list don't match inputted data files")
-    }
-}
-
-#check for act_trps_list 
-for (i in names(act_trps_list)) {
-  
-  act_trps_list[[i]] <- act_trps_list[[i]] |>
-    
-    #extract unix timestamp from trip_uid (takes all digits before "_")
-    mutate(trip_uid_numeric = as.numeric(str_extract(trip_uid, "^\\d+(?=_)"))) |>
-    
-    #convert to date
-    mutate(trip_uid_date = as.Date(as.POSIXct(trip_uid_numeric, 
-                                             origin = "1970-01-01", 
-                                             tz = "America/New_York"))) 
-  
-  #then extract the most common date (data frames can include trips past 12:00am)
-  ranked_date <- act_trps_list[[i]]$trip_uid_date |>
-    table() |>
-    #find index position of most common date (if multiple)
-    which.max() |>
-    #extract the most common date 
-    names() |>
-    #convert to character string for comparison 
-    as.character()
-  
-  if (ranked_date != i) {
-    stop("labels for act_trps_list don't match inputted data files")
-  }
-}
     
 #confirm no duplicate titles 
 if(anyDuplicated(labels_act_stps) || anyDuplicated(labels_act_trps)) {
@@ -158,6 +100,66 @@ for (data_frame in act_stps_list) {
     columns")
   }
 }
+
+
+#confirm labels match the date of the file 
+
+#check for act_stps_list
+for (i in names(act_stps_list)) {
+  
+  act_stps_list[[i]] <- act_stps_list[[i]] |>
+    
+    #extract unix timestamp from trip_uid (takes all digits before "_")
+    mutate(trip_uid_numeric = as.numeric(str_extract(trip_uid, "^\\d+(?=_)"))) |>
+    
+    #convert to date
+    mutate(trip_uid_date = as.Date(as.POSIXct(trip_uid_numeric, 
+                                              origin = "1970-01-01", 
+                                              tz = "America/New_York"))) 
+  
+  #then extract the most common date (data frames can include trips past 12:00am)
+  ranked_date <- act_stps_list[[i]]$trip_uid_date |>
+    table() |>
+    #find index position of most common date (if multiple)
+    which.max() |>
+    #extract the most common date 
+    names() |>
+    #convert to character string for comparison 
+    as.character()
+  
+  if (ranked_date != i) {
+    stop("labels for act_stps_list don't match inputted data files")
+  }
+}
+
+#check for act_trps_list 
+for (i in names(act_trps_list)) {
+  
+  act_trps_list[[i]] <- act_trps_list[[i]] |>
+    
+    #extract unix timestamp from trip_uid (takes all digits before "_")
+    mutate(trip_uid_numeric = as.numeric(str_extract(trip_uid, "^\\d+(?=_)"))) |>
+    
+    #convert to date
+    mutate(trip_uid_date = as.Date(as.POSIXct(trip_uid_numeric, 
+                                              origin = "1970-01-01", 
+                                              tz = "America/New_York"))) 
+  
+  #then extract the most common date (data frames can include trips past 12:00am)
+  ranked_date <- act_trps_list[[i]]$trip_uid_date |>
+    table() |>
+    #find index position of most common date (if multiple)
+    which.max() |>
+    #extract the most common date 
+    names() |>
+    #convert to character string for comparison 
+    as.character()
+  
+  if (ranked_date != i) {
+    stop("labels for act_trps_list don't match inputted data files")
+  }
+}
+
 
 #ensure static gtfs has correct columns and are data frames
 required_col_sch_stps <- c("trip_id", "stop_id", "arrival_time",

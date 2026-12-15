@@ -65,8 +65,8 @@ test_that("match_trps rejects live subway data that isn't a list", {
                                     col2 = c(16,17,18,19,20))
   
   #ensure live subway data is a list
-  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list,
-                            act_stps_list))
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_nl,
+                          act_stps_list_nl))
   
   #ensure that live subway data is a list (not a data frame)
   expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_df,
@@ -255,21 +255,23 @@ test_that("match_trps rejects mismatched live subway dates", {
 test_that("match_trps rejects non-dataframe inputs to act_stps_list", {
   
   #create non dataframe for act_stps_list
-  act_stps_list[["2026-10-20"]] <- c(1,6,9,34) 
+  act_stps_list_ndf <- act_stps_list
+  act_stps_list_ndf[["2026-10-20"]] <- c(1,6,9,34) 
   
   #ensure function stops if act_stps_list has non-dataframe
   expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
-                          act_stps_list))
+                          act_stps_list_ndf))
   
 })
 
 test_that("match_trps rejects non-dataframe inputs to act_trps_list", {
   
   #create non dataframe for act_strps_list
-  act_trps_list[["2026-10-20"]] <- c(7,2,0,10)  
+  act_trps_list_ndf <- act_trps_list
+  act_trps_list_ndf[["2026-10-20"]] <- c(7,2,0,10)  
   
   #ensure function stops if act_trps_list has non-dataframe
-  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_ndf, 
                           act_stps_list))
   
 })
@@ -281,12 +283,13 @@ test_that("match_trps rejects live subway data if act_stps_list data frames
           are missing column(s)", {
   
   #create wrong column in act_stps_list
-  act_stps_list[["2026-10-20"]] <- act_stps_list[["2026-10-20"]] |>
+  act_stps_list_wcol <- act_stps_list
+  act_stps_list_wcol[["2026-10-20"]] <- act_stps_list_wcol[["2026-10-20"]] |>
   select(-arrival_time)
   
   #ensure function stops for act_stps_list missing column
   expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
-                          act_stps_list))
+                          act_stps_list_wcol))
 
 })
 
@@ -294,11 +297,12 @@ test_that("match_trps rejects live subway data if act_trps_list data frames
           are missing column(s)", {
             
   #create wrong column in act_trps_list
-  act_trps_list[["2026-10-20"]] <- act_trps_list[["2026-10-20"]] |>
+  act_trps_list_wcol <- act_trps_list
+  act_trps_list_wcol[["2026-10-20"]] <- act_trps_list_wcol[["2026-10-20"]] |>
     select(-route_id)
             
   #ensure function stops for act_trps_list missing column
-  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_wcol, 
                                     act_stps_list))
             
 })
@@ -308,10 +312,11 @@ test_that("match_trps rejects live subway data if act_trps_list data frames
 test_that("match_trps rejects non-dataframe sch_stps", {
   
   #create non-dataframe 
-  sch_stps <- c(1,2,3,4,5)
+  sch_stps_ndf <- sch_stps
+  sch_stps_ndf <- c(1,2,3,4,5)
   
   #ensure function stops for non dataframe sch_stps 
-  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+  expect_error(match_trps(sch_trps, sch_stps_ndf, stps, act_trps_list, 
                           act_stps_list))
 })
 
@@ -319,20 +324,22 @@ test_that("match_trps rejects non-dataframe sch_stps", {
 test_that("match_trps rejects non-dataframe sch_trps", {
   
   #create non-dataframe 
-  sch_trps <- c(1,2,3,4,5)
+  sch_trps_ndf <- sch_trps
+  sch_trps_ndf <- c(1,2,3,4,5)
   
   #ensure function stops for non dataframe sch_stps 
-  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+  expect_error(match_trps(sch_trps_ndf, sch_stps, stps, act_trps_list, 
                           act_stps_list))
 })
 
 test_that("match_trps rejects non-dataframe stps", {
   
   #create non-dataframe 
-  stps <- c(1,2,3,4,5)
+  stps_ndf <- stps
+  stps_ndf <- c(1,2,3,4,5)
   
   #ensure function stops for non dataframe stps 
-  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+  expect_error(match_trps(sch_trps, sch_stps, stps_ndf, act_trps_list, 
                           act_stps_list))
 })
 
@@ -343,11 +350,12 @@ test_that("match_trps rejects static subway data if sch_stps is missing
           column(s)", {
             
   #create wrong column in sch_stps
-  sch_stps <- sch_stps |>
+  sch_stps_wcol <- sch_stps
+  sch_stps_wcol <- sch_stps_wcol |>
     select(-c(trip_id, arrival_time))
             
   #ensure function stops for sch_stps missing column
-  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+  expect_error(match_trps(sch_trps, sch_stps_wcol, stps, act_trps_list, 
                                     act_stps_list))
             
 })
@@ -356,12 +364,13 @@ test_that("match_trps rejects static subway data if sch_trps is missing
           column(s)", {
             
             #create wrong column in sch_trps
-            sch_trps <- sch_trps |>
+            sch_trps_wcol <- sch_trps
+            sch_trps_wcol <- sch_trps_wcol |>
               select(-service_id)
             
             #ensure function stops for act_trps missing column
-            expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
-                                    act_stps_list))
+            expect_error(match_trps(sch_trps_wcol, sch_stps, stps, 
+                                    act_trps_list, act_stps_list))
             
           })
 
@@ -369,11 +378,12 @@ test_that("match_trps rejects static subway data if sch_trps is missing
 test_that("match_trps rejects static subway data if stps is missing column(s)",{
             
             #create wrong column in stps
-            stps<- stps |>
+            stps_wcol <- stps
+            stps_wcol <- stps_wcol |>
               select(-stop_id)
             
             #ensure function stops for stps missing column
-            expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+            expect_error(match_trps(sch_trps, sch_stps, stps_wcol, act_trps_list, 
                                     act_stps_list))
             
           })
@@ -456,14 +466,15 @@ test_that("estimate_otp rejects non-list matched_list", {
 #TEST #2: Ensure estimate_otp rejects all_sbwy_trps if not one of the names in 
 #the list
 
-test_that("estimated_otp rejects all_sbwy_trps if not one of the names in list", 
+test_that("estimate_otp rejects all_sbwy_trps if not one of the names in list", 
   {
     
     #rename all_sbwy_trips data frame 
-    names(matched_trps_19_20)[1] <- "renamed"
+    matched_trps_renamed <- matched_trps_19_20
+    names(matched_trps_renamed)[1] <- "renamed"
     
     #ensure estimated_otp will reject matched_list 
-    expect_error(estimat_otp(matched_trps_19_20))
+    expect_error(estimate_otp(matched_trps_renamed))
 
 })
 
@@ -472,10 +483,11 @@ test_that("estimated_otp rejects all_sbwy_trps if not one of the names in list",
 test_that("estimated_otp rejects all_sbwy_trps if not data frame", {
             
     #create non-dataframe for act_stps_list
-    matched_trps_19_20[["all_sbwy_trps"]] <- c(21,19,42,34) 
+    matched_trps_ndf <- matched_trps_19_20
+    matched_trps_ndf[["all_sbwy_trps"]] <- c(21,19,42,34) 
             
     #ensure function stops if all_sbwy_trps is non-dataframe
-    expect_error(estimate_otp(matched_trps_19_20))
+    expect_error(estimate_otp(matched_trps_ndf))
 
 })
 
@@ -487,11 +499,12 @@ test_that("estimate_otp rejects matched_trps input if all_sbwy_trps is missing
           columns", {
   
     #create wrong column in all_sbwy_trps
-    matched_trps_19_20$all_sbwy_trps <- matched_trps_19_20$all_sbwy_trps |>
+    matched_trps_wcol <- matched_trps_19_20
+    matched_trps_wcol$all_sbwy_trps <- matched_trps_wcol$all_sbwy_trps |>
       select(-route_id)
     
     #ensure function stops for all_sbwy_trps missing column
-    expect_error(estimate_otp(matched_trps_19_20))
+    expect_error(estimate_otp(matched_trps_wcol))
             
 })
 
@@ -548,10 +561,11 @@ test_that("ridership_otp_relationship rejects estimated_otp if not data
           frame", {
   
   #create non-dataframe for estimated_otp
-  estimated_otp <- c(21,19,42,34) 
+  estimated_otp_ndf <- estimated_otp
+  estimated_otp_ndf <- c(21,19,42,34) 
 
   #ensure function stops if estimated_otp is not a dataframe
-  expect_error(ridership_otp_relationship("new_old_signals", estimated_otp, 
+  expect_error(ridership_otp_relationship("new_old_signals", estimated_otp_ndf, 
                                           ridrp))
   
 })
@@ -564,27 +578,18 @@ test_that("ridership_otp_relationship rejects estimated_otp if missing
 #columns", {
             
   #create wrong column in estimated_otp
-  estimated_otp <- estimated_otp |>
+  estimated_otp_wcol <- estimated_otp
+  estimated_otp_wcol <- estimated_otp_wcol |>
     select(-route_id)
             
   #ensure function stops for missing estimated_otp columns
-  expect_error(ridership_otp_relationship("new_old_signals", estimated_otp, 
+  expect_error(ridership_otp_relationship("new_old_signals", estimated_otp_wcol, 
                                           ridrp))
             
 })
 
 
-#TEST #3: Ensure ridership_otp_relationship rejects comparison if missing
-
-test_that("ridership_otp_relationship rejects comparison if missing", {
-  
-  #ensure function stops for missing comparison input
-  expect_error(ridership_otp_relationship(, estimated_otp, 
-                                          ridrp))
-  
-})
-
-#TEST #4: Ensure ridership_otp_relationship rejects comparison if more than one
+#TEST #3: Ensure ridership_otp_relationship rejects comparison if more than one
 
 test_that("ridership_otp_relationship rejects comparison if more than one", {
   
@@ -594,51 +599,49 @@ test_that("ridership_otp_relationship rejects comparison if more than one", {
   
 })
 
-#TEST #5: Ensure ridership_otp_relationship rejects comparison if not one 
+#TEST #4: Ensure ridership_otp_relationship rejects comparison if not one 
 #of options
 
 test_that("ridership_otp_relationship rejects comparison if not one of options", 
           {
-            
-            
-            ridership_otp_relationship("", estimated_otp, ridrp)
             
   expect_error(ridership_otp_relationship("subway_comp", estimated_otp, ridrp))
   
 })
 
 
-#TEST #6: Ensure ridership_otp_relationship rejects ridrp if not data frame
-
+#TEST #5: Ensure ridership_otp_relationship rejects ridrp if not data frame
 
 test_that("ridership_otp_relationship rejects ridrp if not data 
           frame", {
             
   #create non-dataframe for ridrp
-  ridrp <- c(21,19,42,34) 
+  ridrp_ndf <- ridrp
+  ridrp_ndf <- c(21,19,42,34) 
             
   #ensure function stops if ridrp is not a dataframe
   expect_error(ridership_otp_relationship("share_isolated_track", estimated_otp, 
-                                                    ridrp))
+                                                    ridrp_ndf))
 })
 
 
-#TEST #7: Ensure ridership_otp_relationship rejects ridrp if missing columns
+#TEST #6: Ensure ridership_otp_relationship rejects ridrp if missing columns
 
 test_that("ridership_otp_relationship rejects ridrp if missing columns", {
   
   #create wrong columns in ridrp
-  ridrp <- ridrp |>
+  ridrp_wcol <- ridrp
+  ridrp_wcol <- ridrp_wcol |>
     select(-division)
   
   #ensure function stops for missing ridrp columns
   expect_error(ridership_otp_relationship("share_isolated_track", estimated_otp, 
-                                          ridrp))
+                                          ridrp_wcol))
   
 })
 
 
-#TEST #8: ensure that this function returns a plot for each comparison input
+#TEST #7: ensure that this function returns a plot for each comparison input
 
 test_that("function runs for every single comparison input", {
   

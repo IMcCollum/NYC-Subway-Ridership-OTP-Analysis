@@ -117,13 +117,6 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
   
   #STOPS FOR COMPARISON
   
-  #if nothing inputted 
-  if(missing(comparison)) {
-    stop("Please provide a comparison option from one of the following:
-          express_local, new_old_signals, a_b_division, share_isolated_track, 
-          new_old_train. Ensure your text matches exactly and is in quotes.")
-  }
-  
   #if length is greater than one 
   if(length(comparison) > 1) {
     stop("Please provide a comparison option from one of the following:
