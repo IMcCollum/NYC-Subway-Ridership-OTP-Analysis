@@ -14,21 +14,26 @@ source("Data_clean_function.R")
 #LOAD SUBWAY DATA 10/19/26 - 10/20/26
 
 #use colClasses to ensure all columns are character class 
-sch_trps <- read.csv ("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_static_subway/trips.txt", colClasses = "character")
-sch_stps <- read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_static_subway/stop_times.txt", colClasses = "character")
-stps <- read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_static_subway/stops.txt",colClasses = "character")
+sch_trps <- read.csv ("data/trips.txt", colClasses = "character")
+sch_stps <- read.csv("data/stop_times.txt", colClasses = "character")
+stps <- read.csv("data/stops.txt",colClasses = "character")
 
 #October trips 
 act_stps_list <- list (
-  "2026-10-19" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_stop_times.csv", colClasses = "character"),
-  "2026-10-20" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_stop_times.csv", colClasses = "character"))
+  "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_stop_times.csv", 
+                          colClasses = "character"),
+  "2026-10-20" = read.csv("data/subwaydatanyc_2026-10-20_stop_times.csv", 
+                          colClasses = "character"))
 
 
 act_trps_list <- list (
-  "2026-10-19" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_trips.csv", colClasses = "character"),
-  "2026-10-20" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_trips.csv", colClasses = "character"))
+  "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_trips.csv", 
+                          colClasses = "character"),
+  "2026-10-20" = read.csv("data/subwaydatanyc_2026-10-20_trips.csv", 
+                          colClasses = "character"))
 
-ridrp <- read.csv('/Users/ianzmccollum/Desktop/STAT1560 Final Project/ridership_data/MTA_Subway_Customer_Journey-Focused_Metrics__Beginning_2015_20261209.csv', colClasses = "character")
+ridrp <- read.csv("data/MTA_Subway_Customer_Journey-Focused_Metrics__Beginning_2015_20261209.csv", 
+                  colClasses = "character")
 
 #Calculate matched trips for 2026-10-19 and 2026-10-20 
 
@@ -45,58 +50,310 @@ test_that("match_trps rejects live subway data that isn't a list of two
   
   #create single day lists
   act_trps_list_19 <- list (
-    "2026-10-19" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_trips.csv", colClasses = "character"))
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_trips.csv", 
+                            colClasses = "character"))
   act_stps_list_19 <- list (
-    "2026-10-19" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_stop_times.csv", colClasses = "character"))
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_stop_times.csv", 
+                            colClasses = "character"))
   
   #create single day data frames
-  act_trps_data_frame_19 <- read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_trips.csv", colClasses = "character")
-  act_stps_data_frame_19 <- read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_stop_times.csv", colClasses = "character")
+  act_trps_data_frame_19 <- read.csv("data/subwaydatanyc_2026-10-19_trips.csv", 
+                                     colClasses = "character")
+  act_stps_data_frame_19 <- read.csv("data/subwaydatanyc_2026-10-19_stop_times.csv", 
+                                     colClasses = "character")
   
   #ensure rejection 
   expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_19, 
-                          ct_stps_list_19))
+                          act_stps_list_19))
   expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_data_frame_19,
-                          act_trps_data_frame_19))
+                          act_stps_data_frame_19))
 })
 
 
-#TEST #2: Ensure match_trps rejects unlabeled, duplicated, mismatched, or 
-#improperly formatted live subway data 
+#TEST #2: Ensure match_trps rejects unlabeled live subway data 
 
 test_that("match_trps rejects unlabeled live subway data", {
   
   #create unlabeled lists
-  act_stps_list_unlabeled <- list (read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_stop_times.csv", colClasses = "character"), 
-                         read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_stop_times.csv", colClasses = "character"))
+  act_stps_list_unlabeled <- list (read.csv("data/subwaydatanyc_2026-10-19_stop_times.csv", 
+                                            colClasses = "character"), 
+                                   read.csv("data/subwaydatanyc_2026-10-20_stop_times.csv", 
+                                            colClasses = "character"))
+  act_trps_list_unlabeled <- list (read.csv("data/subwaydatanyc_2026-10-19_trips.csv", 
+                                            colClasses = "character"),
+                                   read.csv("data/subwaydatanyc_2026-10-20_trips.csv", 
+                                            colClasses = "character"))
+  
+  #ensure rejection of unlabeled list 
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_unlabeled, 
+                          act_stps_list_unlabeled))
+  
+})
+
+#TEST #3: Ensure match_trps rejects incorrectly labeled lists (mismatch between
+#date and imported file)
+
+test_that("match_trps rejects incorrectly labeled lists", {
+  
+  #create incorrectly labeled dates (2026-10-19 doesn't match file 
+  #in act_stps_list)
+  act_stps_list_incor1 <- list (
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-20_stop_times.csv", 
+                            colClasses = "character"),
+    "2026-10-20" = read.csv("data/subwaydatanyc_2026-10-20_stop_times.csv", 
+                            colClasses = "character"))
+  
+  act_trps_list_incor1 <- list (
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_trips.csv", 
+                            colClasses = "character"),
+    "2026-10-20" = read.csv("data/subwaydatanyc_2026-10-20_trips.csv", 
+                            colClasses = "character"))
+  
+  #create incorrectly labeled dates (2026-10-19 doesn't match file 
+  #in act_trps_list)
+  act_stps_list_incor2 <- list (
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_stop_times.csv", 
+                            colClasses = "character"),
+    "2026-10-20" = read.csv("data/subwaydatanyc_2026-10-20_stop_times.csv", 
+                            colClasses = "character"))
+  
+  act_trps_list_incor2 <- list (
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-20_trips.csv", 
+                            colClasses = "character"),
+    "2026-10-20" = read.csv("data/subwaydatanyc_2026-10-20_trips.csv", 
+                            colClasses = "character"))
+  
+  #incorrect label 
+  #act_stps_list label incorrect
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_incor1,
+                          act_stps_list_incor1))
+  #act_trps_list label incorrect 
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_incor2,
+                          act_stps_list_incor2))
+})
+
+
+#TEST #4: Ensure that match_trps rejects improper formatting of date labels
+
+
+test_that("match_trps rejects improper formatting of live subway data date 
+          labels", { 
+            
+  #create improperly formatted date labels on both lists
+  act_stps_list_form <- list (
+    "26-10-20" = read.csv("data/subwaydatanyc_2026-10-20_stop_times.csv", 
+                          colClasses = "character"),
+    "Oct.19, 2026" = read.csv("data/subwaydatanyc_2026-10-19_stop_times.csv", 
+                              colClasses = "character"))
+  act_trps_list_form <- list (
+    "10-19-2026" = read.csv("data/subwaydatanyc_2026-10-19_trips.csv", 
+                            colClasses = "character"),
+    "10/20/26" = read.csv("data/subwaydatanyc_2026-10-20_trips.csv", 
+                          colClasses = "character"))
+  #ensure rejection for improper format (Not YYYY-MM-DD)
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_form,
+                          act_stps_list_form))
+})
+
+
+#TEST #5: Ensure match_trps rejects duplicated live subway dates
+
+test_that("match_trps rejects duplicate live subway data labels", {
+  
+  #create duplicated dates on both lists
+  act_stps_list_dup <- list (
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_stop_times.csv", 
+                            colClasses = "character"),
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_stop_times.csv", 
+                            colClasses = "character"))
   
   
-  act_trps_list_unlabeled <- list (read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_trips.csv", colClasses = "character"),
-                         read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_trips.csv", colClasses = "character"))
-  
-  #create duplicated dates 
-  
-  act_stps_list <- list (
-    "2026-10-19" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_stop_times.csv", colClasses = "character"),
-    "2026-10-20" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_stop_times.csv", colClasses = "character"))
-  
-  
-  act_trps_list <- list (
-    "2026-10-19" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:19/subwaydatanyc_2026-10-19_trips.csv", colClasses = "character"),
-    "2026-10-20" = read.csv("/Users/ianzmccollum/Desktop/STAT1560 Final Project/Data/gtfs_live_subway/10:20/subwaydatanyc_2026-10-20_trips.csv", colClasses = "character"))
-  
-  act_stps_list_dup <- 
+  act_trps_list_dup <- list (
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_trips.csv", 
+                            colClasses = "character"),
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_trips.csv", 
+                            colClasses = "character"))
  
+  #create duplicate dates on one list (caught by exact order stop)
+  act_stps_list_dup1 <- list (
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_stop_times.csv", 
+                            colClasses = "character"),
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_stop_times.csv", 
+                            colClasses = "character"))
+  act_trps_list_dup1 <- list (
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_trips.csv", 
+                            colClasses = "character"),
+    "2026-10-20" = read.csv("data/subwaydatanyc_2026-10-20_trips.csv", 
+                            colClasses = "character"))
+
   
-   #ensure rejection
-  expect_error(match_trps(sch_trps, sch_stps, stps, act_stps_list_unlabeled,
-                          act_trps_list_unlabeled))
+  #ensure rejection for duplicate date on both lists
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_dup,
+                          act_stps_list_dup))
   
+  #ensure rejection for duplicate date on one list (caught by exact order stop)
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_dup1,
+                          act_stps_list_dup1))
+  
+})
+
+#TEST #6: Ensure match_trps rejects mismatched live subway dates 
+
+test_that("match_trps rejects mismatched live subway dates", {
+  
+  #create mismatched order list 
+  act_stps_list_mism <- list (
+    "2026-10-20" = read.csv("data/subwaydatanyc_2026-10-20_stop_times.csv", 
+                            colClasses = "character"),
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_stop_times.csv", 
+                            colClasses = "character"))
+  
+  act_trps_list_mism <- list (
+    "2026-10-19" = read.csv("data/subwaydatanyc_2026-10-19_trips.csv", 
+                            colClasses = "character"),
+    "2026-10-20" = read.csv("data/subwaydatanyc_2026-10-20_trips.csv", 
+                            colClasses = "character"))
+  
+  
+  
+  #mismatched order (same days, wrong order)
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list_mism, 
+                          act_stps_list_mism))
   
 })
 
 
-#TEST #: ensure every date has exact number of scheduled trips 
+#TEST #7 Ensure match_trps rejects live subway data that aren't data frames 
+
+test_that("match_trps rejects non-dataframe inputs to act_stps_list", {
+  
+  #create non dataframe for act_stps_list
+  act_stps_list[["2026-10-20"]] <- c(1,6,9,34) 
+  
+  #ensure function stops if act_stps_list has non-dataframe
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+                          act_stps_list))
+  
+})
+
+test_that("match_trps rejects non-dataframe inputs to act_trps_list", {
+  
+  #create non dataframe for act_strps_list
+  act_trps_list[["2026-10-20"]] <- c(7,2,0,10)  
+  
+  #ensure function stops if act_trps_list has non-dataframe
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+                          act_stps_list))
+  
+})
+
+#TEST #8: Ensure that match_trps rejects live subway data frames with improper 
+#columns 
+
+test_that("match_trps rejects live subway data if act_stps_list data frames 
+          are missing column(s)", {
+  
+  #create wrong column in act_stps_list
+  act_stps_list[["2026-10-20"]] <- act_stps_list[["2026-10-20"]] |>
+  select(-arrival_time)
+  
+  #ensure function stops for act_stps_list missing column
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+                          act_stps_list))
+
+})
+
+test_that("match_trps rejects live subway data if act_trps_list data frames 
+          are missing column(s)", {
+            
+  #create wrong column in act_trps_list
+  act_trps_list[["2026-10-20"]] <- act_trps_list[["2026-10-20"]] |>
+    select(-route_id)
+            
+  #ensure function stops for act_trps_list missing column
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+                                    act_stps_list))
+            
+})
+
+#TEST #9: ensure that match_trps rejects static subway data if isn't a dataframe
+
+test_that("match_trps rejects non-dataframe sch_stps", {
+  
+  #create non-dataframe 
+  sch_stps <- c(1,2,3,4,5)
+  
+  #ensure function stops for non dataframe sch_stps 
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+                          act_stps_list))
+})
+
+
+test_that("match_trps rejects non-dataframe sch_trps", {
+  
+  #create non-dataframe 
+  sch_trps <- c(1,2,3,4,5)
+  
+  #ensure function stops for non dataframe sch_stps 
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+                          act_stps_list))
+})
+
+test_that("match_trps rejects non-dataframe stps", {
+  
+  #create non-dataframe 
+  stps <- c(1,2,3,4,5)
+  
+  #ensure function stops for non dataframe stps 
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+                          act_stps_list))
+})
+
+
+#TEST #10: Ensure that match_trps rejects static subway data if missing columns
+
+test_that("match_trps rejects static subway data if sch_stps is missing 
+          column(s)", {
+            
+  #create wrong column in sch_stps
+  sch_stps <- sch_stps |>
+    select(-c(trip_id, arrival_time))
+            
+  #ensure function stops for sch_stps missing column
+  expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+                                    act_stps_list))
+            
+})
+
+test_that("match_trps rejects static subway data if sch_trps is missing 
+          column(s)", {
+            
+            #create wrong column in sch_trps
+            sch_trps <- sch_trps |>
+              select(-service_id)
+            
+            #ensure function stops for act_trps missing column
+            expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+                                    act_stps_list))
+            
+          })
+
+
+test_that("match_trps rejects static subway data if stps is missing column(s)",{
+            
+            #create wrong column in stps
+            stps<- stps |>
+              select(-stop_id)
+            
+            #ensure function stops for stps missing column
+            expect_error(match_trps(sch_trps, sch_stps, stps, act_trps_list, 
+                                    act_stps_list))
+            
+          })
+
+
+
+#TEST #11: ensure every date has exact number of scheduled trips 
 
 test_that("every date has exact same number of scheduled stops", {
 
@@ -109,7 +366,7 @@ test_that("every date has exact same number of scheduled stops", {
   expect_equal(nrow(oct_19_stps), nrow(oct_20_stps))
 })
 
-#TEST #: Ensure that matched and unmatched trips for each line add up to total
+#TEST #12: Ensure that matched and unmatched trips for each line add up to total
 #for unmatched_by_line
 
 test_that("matched and unmatched trips for each line add up to total for 
@@ -123,7 +380,7 @@ test_that("matched and unmatched trips for each line add up to total for
 })
 
 
-#TEST #: Ensure that matched and unmatched trips for each line add up to total
+#TEST #13: Ensure that matched and unmatched trips for each line add up to total
 #for every day in unmatched_by_day
 
 test_that("matched and unmatched trips for each line add up to total for 

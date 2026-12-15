@@ -41,22 +41,81 @@ labels_act_trps <- names(act_trps_list)
   exact YYYY-MM-DD format in quotes. Each date within each list
   must be distinct and match the dates in the exact order of the other
   list")
+ }
+
+
+#confirm labels match the date of the file 
+
+#check for act_stps_list
+for (i in names(act_stps_list)) {
+  
+  act_stps_list[[i]] <- act_stps_list[[i]] |>
+
+    #extract unix timestamp from trip_uid (takes all digits before "_")
+    mutate(trip_uid_numeric = as.numeric(str_extract(trip_uid, "^\\d+(?=_)"))) |>
+    
+    #convert to date
+    mutate(trip_uid_date = as.Date(as.POSIXct(trip_uid_numeric, 
+                                             origin = "1970-01-01", 
+                                             tz = "America/New_York"))) 
+  
+  #then extract the most common date (data frames can include trips past 12:00am)
+  ranked_date <- act_stps_list[[i]]$trip_uid_date |>
+    table() |>
+    #find index position of most common date (if multiple)
+    which.max() |>
+    #extract the most common date 
+    names() |>
+    #convert to character string for comparison 
+    as.character()
+    
+    if (ranked_date != i) {
+      stop("labels for act_stps_list don't match inputted data files")
+    }
 }
 
+#check for act_trps_list 
+for (i in names(act_trps_list)) {
+  
+  act_trps_list[[i]] <- act_trps_list[[i]] |>
+    
+    #extract unix timestamp from trip_uid (takes all digits before "_")
+    mutate(trip_uid_numeric = as.numeric(str_extract(trip_uid, "^\\d+(?=_)"))) |>
+    
+    #convert to date
+    mutate(trip_uid_date = as.Date(as.POSIXct(trip_uid_numeric, 
+                                             origin = "1970-01-01", 
+                                             tz = "America/New_York"))) 
+  
+  #then extract the most common date (data frames can include trips past 12:00am)
+  ranked_date <- act_trps_list[[i]]$trip_uid_date |>
+    table() |>
+    #find index position of most common date (if multiple)
+    which.max() |>
+    #extract the most common date 
+    names() |>
+    #convert to character string for comparison 
+    as.character()
+  
+  if (ranked_date != i) {
+    stop("labels for act_trps_list don't match inputted data files")
+  }
+}
+    
 #confirm no duplicate titles 
 if(anyDuplicated(labels_act_stps) || anyDuplicated(labels_act_trps)) {
   stop("act_stps_list and act_trps_list data frames must be labeled in
-       exact YYYY-MM-DD format in quotes. Each date within each list
-       must be distinct and match the dates in the exact order of the other
-       list")
+  exact YYYY-MM-DD format in quotes. Each date within each list
+  must be distinct and match the dates in the exact order of the other
+  list")
 }
 
 #confirm dates match in exact order
 if(!identical(labels_act_stps, labels_act_trps)) {
   stop("act_stps_list and act_trps_list data frames must be labeled in
-       exact YYYY-MM-DD format in quotes. Each date within each list
-       must be distinct and match the dates in the exact order of the other
-       list")
+  exact YYYY-MM-DD format in quotes. Each date within each list
+  must be distinct and match the dates in the exact order of the other
+  list")
 }
 
 #confirm they are in YYYY-MM-DD format (only need to check 1 since identical)
@@ -83,7 +142,7 @@ for (data_frame in act_trps_list) {
                                          names(data_frame))
   ) {
     stop("act_trps_list elements are either not data frames or are 
-          missing columns")
+  missing columns")
   }
 }
 
@@ -96,7 +155,7 @@ for (data_frame in act_stps_list) {
   if (!is.data.frame(data_frame) || !all(required_col_act_stps  
                                          %in% names(data_frame))) {
     stop("act_stps_list elements are either not data frames or are missing 
-          columns")
+    columns")
   }
 }
 
