@@ -7,9 +7,11 @@
 #' @param sch_stps data frame with scheduled subway stop times (stop_times.txt)
 #' @param stps data frame with subway stops (stops.txt)
 #' @param act_trps_list list of data frames, each labeled "YYYY-MM-DD", 
-#' with actual subway trips (subwaydatanyc_YYYY-MM-DD_trips.csv)
+#' with actual subway trips (subwaydatanyc_YYYY-MM-DD_trips.csv). All dates 
+#' must be from one month and should be between 2015-01-01 - 2026-11-30
 #' @param act_stps_list list of data frames, each labeled "YYYY-MM-DD", 
-#' with actual subway stop times (subwaydatanyc_YYYY-MM-DD_stop_times.csv)
+#' with actual subway stop times (subwaydatanyc_YYYY-MM-DD_stop_times.csv). All 
+#' dates must be from one month and should be between 2015-01-01 - 2026-11-30
 #' @return a list with the following data frames: 
 #' all_sbwy_trps (scheduled subway runs (trips and station times), 
 #' NA = no match),
@@ -76,6 +78,19 @@ proper_date_act_stps <- !is.na(converted_format_act_stps) &
 if(!all(proper_date_act_stps)) {
   stop("act_stps_list and act_trps_list are labeled in the incorrect format. All 
   data frames must be labeled in exact YYYY-MM-DD format in quotes")
+}
+
+#ensure all labels are between 2015-01-01 and 2026-11-30 (only need to check 1
+#since identical)
+if(any(converted_format_act_stps < as.Date("2015-01-01")) || 
+   any(converted_format_act_stps > as.Date("2026-11-30"))) {
+  stop("act_stps_list and act_trps_list must have dates between 2015-01-01 and 
+  2026-11-30")
+}
+
+#ensure all labels are from the same month and year 
+if(any(length(unique(format(converted_format_act_stps, "%Y-%m"))) != 1)) {
+  stop("act_stps_list and act_trps_list must have dates from one month")
 }
 
 #ensure correct columns for real data 

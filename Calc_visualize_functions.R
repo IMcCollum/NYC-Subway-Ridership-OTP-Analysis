@@ -2,8 +2,8 @@
 
 #'Estimate On-time Performance Function 
 #' @description Calculates the average on-time performance of subway lines 
-#' across multiple days. 
-#' @param matched_list the output list of the match trips function 
+#' across days inputted in act_stps_list and act_trps_list
+#' @param matched_list the output list of the match_trps function 
 #' @return a data frame with all subway lines and average on-time performance
 #' across multiple days 
 
@@ -12,7 +12,7 @@ estimate_otp <- function(matched_list) {
   
 #STOPS
   
-  required_col <- c("trip_id", "route_id", "shape_id","direction_id", 
+ required_col <- c("trip_id", "route_id", "shape_id","direction_id", 
                         "trip_headsign", "stop_sequence","stop_id",
                         "stop_name","sch_arrival","act_arrival",
                         "sch_start_time", "date")
@@ -20,10 +20,13 @@ estimate_otp <- function(matched_list) {
   #ensure matched_list is a list of data frames (since a single data frame is a
   #list need extra check to ensure it's not a singular data frame)
   if (!is.list(matched_list) || is.data.frame(matched_list) ||
-      #check that all_sbwy_trps is included in the list
+     
+       #check that all_sbwy_trps is included in the list
       !("all_sbwy_trps" %in% names(matched_list)) ||
+      
       #ensure it's a data frame 
       !is.data.frame(matched_list$all_sbwy_trps) ||
+      
       #ensure all_sbwy_trps has all required columns
       !all(required_col %in% colnames(matched_list$all_sbwy_trps))) {
     stop("Please input the output list of the matched_trps() function.")
@@ -32,15 +35,18 @@ estimate_otp <- function(matched_list) {
   
 #CALCULATE TERMINAL ON-TIME PERFORMANCE PER LINE
   
-all_sbwy_trps <- matched_list$all_sbwy_trps 
+ all_sbwy_trps <- matched_list$all_sbwy_trps 
 
-trp_otp <- all_sbwy_trps |>    
+ trp_otp <- all_sbwy_trps |>    
+    
     #convert stop sequence character to numeric 
     mutate(stop_sequence = as.numeric(stop_sequence)) |>
+   
     #arrange by date, route_id, trip_id, and stop_sequence to ensure pull 
     #terminal station later
     arrange(date, route_id, trip_id, stop_sequence) |>
     select(-sch_start_time,-stop_id) |>
+    
     #calculate difference in time 
     mutate(diff_arrival = as.numeric(act_arrival - sch_arrival, 
                                      units = "secs")) |>
@@ -53,8 +59,8 @@ trp_otp <- all_sbwy_trps |>
   trp_otp <- trp_otp |>
     
     #aligned with the MTA's definition that only trains which didn't make 
-    #scheduled run (term_diff_arrival = NA) or late by 5min (300sec) are delayed. 
-    #Early trains aren't delayed.
+    #scheduled run (term_diff_arrival = NA) or late by more than 5min (300sec) 
+    #are delayed. Early trains aren't delayed.
     mutate(status = case_when(term_diff_arrival > 300 ~ "delayed",
                               is.na(term_diff_arrival) ~ "delayed",
                               .default = "on-time")) 
@@ -70,16 +76,20 @@ trp_otp <- all_sbwy_trps |>
                                 route_id == "GS" ~ "S 42nd",
                                 route_id %in% c("J", "Z") ~ "JZ",
                                 .default = route_id)) |>
-    #filter out SI because not connected to NYC Subway System 
+    
+    #filter out Staten Island Railway (not included in this analysis)  
     filter(route_id != "SI") |>
-    #calculate OTP for each day
+   
+     #calculate OTP for each day
     group_by(date, route_id)|>
     summarize(term_otp = sum(status=="on-time")/n(), .groups = "drop")
     
-  #calculate final OTP by average for all days
+  #calculate final OTP by averaging across all days
   estimated_otp <- line_otp |>
     group_by(route_id)|>
     summarize(term_otp = mean(term_otp), .groups = "drop")
+  
+  #ensure data frame 
   estimated_otp <- data.frame(estimated_otp)
   
   return(estimated_otp)
@@ -91,17 +101,21 @@ trp_otp <- all_sbwy_trps |>
 
 #'Ridership and On-Time Performance Relationship Function 
 #' @description Displays the relationship between daily ridership and on-time
-#' performance and compares the relationship across groupings of subway lines 
+#' performance, comparing the relationship across groupings of subway lines 
 #' @param comparison method of subway lines grouping: "express_local", 
 #' "new_old_signals", "a_b_division", "share_isolated_track", "new_old_train."
 #' @param estimated_otp data frame with on-time performance by line 
 #' (output of estimate_otp function)
 #' @param ridrp data frame with monthly subway ridership by line 
 #' (MTA_Subway_Customer_Journey_Focused_Metrics_Beginning_2015[...])
+#' @param month character string containing the month (and year) of the days 
+#' used in the act_stps_list and act_trps_list for the match_trps function. 
+#' Should be in "YYYY-MM-DD" format with DD = 01 and in quotes.
 #' @return a plot displaying relationship for specified grouping 
 
 
-ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
+ridership_otp_relationship <- function(comparison, estimated_otp, ridrp, 
+                                       month) {
 
   
   #STOPS FOR ESTIMATED OTP 
@@ -124,8 +138,7 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
           new_old_train. Ensure you only input ONE item in quotes.")
   }
   
-  #if quoted text is incorrect
-  #must adhere to specified options
+  #if quoted text is incorrect (doesn't adhere to specified options)
   if(!comparison %in% c("express_local", "new_old_signals", "a_b_division",
                         "share_isolated_track", "new_old_train")) {
     stop("Please input one of the following:
@@ -147,15 +160,57 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
     stop("ridrp must be a data frame with all required columns")
   }
   
+  #STOPS FOR MONTH 
+  
+  if(!is.character(month) || length(month) != 1 || is.na(month)) {
+    stop("month is incorrectly formatted. month should be a character string in 
+    exact YYYY-MM-DD format in quotes. month should be between 2015-01-01 and 
+    2026-11-01. For day input 01")
+  }
+  
+  #confirm character string to date in YYYY-MM-DD format (use this later for 
+  #plot labeling too)
+  converted_month <- as.Date(month, format = "%Y-%m-%d")
+  
+  #check if as.Data is able to convert and it matches inputted labels 
+  proper_month <- !is.na(converted_month) & 
+    
+    #setting equal confirms no extra characters after date
+    format(converted_month, format = "%Y-%m-%d") == month
+  
+  #create stop that checks input  
+  if(!proper_month) {
+    stop("month is incorrectly formatted. month should be a character string in 
+    exact YYYY-MM-DD format in quotes. month should be between 2015-01-01 and 
+    2026-11-01. For day input 01")
+  }
+  
+  #confirm 01 is inputted for day in month
+  month_day <- day(month)
+  if(month_day != 1) {
+    stop("month is incorrectly formatted. month should be a character string 
+    labeled in exact YYYY-MM-DD format in quotes. month should be between 
+    2015-01-01 and 2026-11-01. Day should be 01")
+  }
+  
+  #confirm month is between 2015-01-01 and 2026-11-01
+  if(converted_month < as.Date("2015-01-01") || 
+     converted_month > as.Date("2026-11-01")) {
+    stop("month must be between 2015-01-01 and 2026-11-01")
+  }
   
   #FILTER RIDERSHIP AND COMBINE WITH ESTIMATED OTP 
   
   ridrp <- ridrp |>
-    filter(month == "2026-10-01", period == "peak") |>
+    #use .data and .env to ensure month input distinguished from column name
+    filter(.data$month == .env$month, period == "peak") |>
     select(c(division,line,num_passengers)) |>
+    
     #get rough daily count by dividing by 31 (number of days Oct 2026)
-    #use parse_number to strip commas from character string and convert to numeric
-    mutate(num_passengers = as.numeric(parse_number(num_passengers))/31)
+    #use parse_number to strip commas from character string and convert to 
+    #numeric and divide by number of days in selected month
+    mutate(num_passengers = as.numeric(parse_number(num_passengers))/
+             days_in_month(month))
   
   #join otp and ridership 
   otp_ridrp <- full_join(estimated_otp,ridrp, by=c("route_id" = "line"))
@@ -248,7 +303,10 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
     #create combined result
     result_exp_lcl <- p1+p2 +
       plot_annotation(
-        title = "NYC Subway Ridership v. On-Time Performance (October, 2026)",
+        #title plot based on inputted month, %B is written month. 
+        #converted_month is as.Date created above
+        title = paste("NYC Subway Ridership v. On-Time Performance",
+                      format(converted_month, "(%B, %Y)")),
         theme = theme(
           #center the title using hjust
           plot.title = element_text(face = "bold", size = 13, hjust = 0.5)
@@ -344,7 +402,8 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
     #create combined result
     result_signal <- p1+p2 + 
       plot_annotation(
-        title = "NYC Subway Ridership v. On-Time Performance (October, 2026)",
+        title = paste("NYC Subway Ridership v. On-Time Performance",
+                      format(converted_month, "(%B, %Y)")),
         theme = theme(
           #center the title using hjust
           plot.title = element_text(face = "bold", size = 13, hjust = 0.5)
@@ -438,7 +497,8 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
     #create combined result
     result_a_b <- p1+p2 + 
       plot_annotation(
-        title = "NYC Subway Ridership v. On-Time Performance (October, 2026)",
+        title = paste("NYC Subway Ridership v. On-Time Performance",
+                      format(converted_month, "(%B, %Y)")),
         theme = theme(
           #center the title using hjust
           plot.title = element_text(face = "bold", size = 13, hjust = 0.5)
@@ -536,7 +596,8 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
     #create combined result
     result_new_old_train <- p1+p2 + 
       plot_annotation(
-        title = "NYC Subway Ridership v. On-Time Performance (October, 2026)",
+        title = paste("NYC Subway Ridership v. On-Time Performance",
+                      format(converted_month, "(%B, %Y)")),
         theme = theme(
           #center the title using hjust
           plot.title = element_text(face = "bold", size = 13, hjust = 0.5)
@@ -632,7 +693,8 @@ ridership_otp_relationship <- function(comparison, estimated_otp, ridrp) {
     #create combined result
     result_shared_track <- p1+p2 + 
       plot_annotation(
-        title = "NYC Subway Ridership v. On-Time Performance (October, 2026)",
+        title = paste("NYC Subway Ridership v. On-Time Performance",
+                      format(converted_month, "(%B, %Y)")),
         theme = theme(
           #center the title using hjust
           plot.title = element_text(face = "bold", size = 13, hjust = 0.5)
