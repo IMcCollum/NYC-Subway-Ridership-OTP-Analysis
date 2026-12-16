@@ -402,13 +402,13 @@ test_that("every date has exact same number of scheduled stops", {
 })
 
 #TEST #13: Ensure that matched and unmatched trips for each line add up to total
-#for unmatched_by_line
+#for matching_by_line
 
 test_that("matched and unmatched trips for each line add up to total for 
-          unmatched_by_line", {
-  matched_unmatched <- matched_trps_19_20$unmatched_by_line$unmatched_trips + 
-    matched_trps_19_20$unmatched_by_line$matched_trips
-  total <- matched_trps_19_20$unmatched_by_line$total_scheduled_trips
+          matching_by_line", {
+  matched_unmatched <- matched_trps_19_20$matching_by_line$unmatched_trips + 
+    matched_trps_19_20$matching_by_line$matched_trips
+  total <- matched_trps_19_20$matching_by_line$total_scheduled_trips
   
   #ensure unmatched and unmatched add to total 
   expect_equal(total, matched_unmatched)
@@ -416,15 +416,15 @@ test_that("matched and unmatched trips for each line add up to total for
 
 
 #TEST #14: Ensure that matched and unmatched trips for each line add up to total
-#for every day in unmatched_by_day
+#for every day in matching_by_day
 
 test_that("matched and unmatched trips for each line add up to total for 
-          every day in unmatched_by_day", {
+          every day in matching_by_day", {
             
             #calculate matched and unmatched trips for each day
-            unmatched_by_day_oct_19 <- matched_trps_19_20$unmatched_by_day |>
+            unmatched_by_day_oct_19 <- matched_trps_19_20$matching_by_day |>
               filter(date == "2026-10-19")
-            unmatched_by_day_oct_20 <- matched_trps_19_20$unmatched_by_day |>
+            unmatched_by_day_oct_20 <- matched_trps_19_20$matching_by_day |>
               filter(date == "2026-10-20")
             
             #add unmatched and matched together for each day 
@@ -658,7 +658,7 @@ test_that("function runs for every single comparison input", {
   for(i in comparison) {
   
   #iterate through comparison and add to plot   
-  plot[[i]] <- ridership_otp_relationship(i, estimated_otp, ridrp)
+  plot[[i]] <- ridership_otp_relationship(i, estimated_otp, ridrp, "2026-10-01")
   }
   
   #ensure all five plots are created 
