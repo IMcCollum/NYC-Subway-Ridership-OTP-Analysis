@@ -1,4 +1,4 @@
-# STAT 1560: NYC Subway Analysis
+# New York City Subway Ridership & On-Time Performance Analysis
 #### Ian McCollum | December 2026
 
 ## Description 
