@@ -1,4 +1,4 @@
-# New York City Subway Ridership & On-Time Performance Analysis
+# NYC Subway Ridership & On-Time Performance Analysis
 #### Ian McCollum | December 2026
 
 ## Description 
