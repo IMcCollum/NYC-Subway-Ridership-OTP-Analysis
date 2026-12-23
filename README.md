@@ -2,7 +2,7 @@
 #### Ian McCollum | December 2026
 
 ## Description 
-This project analyzes the relationship between ridership and on-time performance in the New York City Subway. It allows users to select various subway line attributes to compare variations across groupings for New York City Subway data between January, 2015 and November, 2026.
+This project analyzes the relationship between ridership and on-time performance in the New York City Subway. It allows users to select various subway line attributes to compare variations across groupings for subway data between January, 2015 and November, 2026.
 
 ## Purpose
 In 2017, the New York City subway was experiencing widespread delays due to decades of deferred maintenance and poor fiscal management. However, instead of focusing on the root causes of low on-time performance, elected officials and the press often pointed to high ridership or "crowding" as the culprit. Others refuted these claims by arguing that underlying infrastructure failures were the reason. My analysis aims to lay this debate to rest by providing insight into the relationship between ridership and on-time performance, disaggregated by various subway line groupings. 
